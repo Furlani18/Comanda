@@ -177,4 +177,4 @@ function seed() {
 
 seed();
 
-module.exports = { db, novoToken };
+module.exports = { db, novoToken, DATA_DIR };

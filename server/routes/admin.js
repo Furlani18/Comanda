@@ -5,6 +5,7 @@ const { db, novoToken } = require('../db');
 const { exigirLogin } = require('../middleware/auth');
 const pedidos = require('../services/pedidos');
 const estoque = require('../services/estoque');
+const uploads = require('../services/uploads');
 
 const { erro } = pedidos;
 
@@ -103,7 +104,8 @@ function dadosProduto(body) {
   const categoria = db.prepare('SELECT id FROM categorias WHERE id = ?').get(Number(body.categoria_id));
   if (!categoria) throw erro(400, 'Escolha uma categoria válida.');
   const imagem = txt(body.imagem_url, 500);
-  if (imagem && !/^https?:\/\//i.test(imagem)) throw erro(400, 'A imagem precisa ser uma URL http(s).');
+  // Foto enviada por upload (/uploads/...) ou, em produtos antigos, uma URL http(s)
+  if (imagem && !uploads.ehLocal(imagem) && !/^https?:\/\//i.test(imagem)) throw erro(400, 'Imagem inválida.');
   return {
     categoria_id: categoria.id,
     nome,
@@ -122,11 +124,20 @@ router.post('/produtos', (req, res) => {
   res.status(201).json({ id: r.lastInsertRowid });
 });
 
+// Upload da foto: o navegador já manda a imagem reduzida; aqui só valida e grava
+router.post('/upload', express.raw({ type: uploads.TIPOS, limit: uploads.MAX_BYTES }), (req, res) => {
+  res.status(201).json({ url: uploads.salvar(req.body) });
+});
+
+const imagemAtual = id => db.prepare('SELECT imagem_url FROM produtos WHERE id = ?').get(id)?.imagem_url;
+
 router.put('/produtos/:id', (req, res) => {
   const d = dadosProduto(req.body);
+  const antiga = imagemAtual(Number(req.params.id));
   db.prepare(`UPDATE produtos SET categoria_id=@categoria_id, nome=@nome, descricao=@descricao,
     preco_centavos=@preco_centavos, imagem_url=@imagem_url, ativo=@ativo, destaque=@destaque WHERE id=@id`)
     .run({ ...d, id: Number(req.params.id) });
+  if (antiga !== d.imagem_url) uploads.remover(antiga); // trocou ou tirou a foto: apaga o arquivo antigo
   res.json({ ok: true });
 });
 
@@ -137,7 +148,9 @@ router.patch('/produtos/:id/ativo', (req, res) => {
 
 router.delete('/produtos/:id', (req, res) => {
   // itens_pedido guarda nome e preço, então o histórico continua íntegro
+  const antiga = imagemAtual(Number(req.params.id));
   db.prepare('DELETE FROM produtos WHERE id = ?').run(req.params.id);
+  uploads.remover(antiga);
   res.json({ ok: true });
 });
 

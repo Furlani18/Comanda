@@ -89,6 +89,13 @@ function mostrarDestaque(categorias) {
   $('#destaque-nome').textContent = p.nome;
   $('#destaque-desc').textContent = p.descricao || '';
   $('#destaque-preco').textContent = dinheiro(p.preco_centavos);
-  $('.destaque__arte').textContent = p.icone || '🍔';
+  const arte = $('.destaque__arte');
+  arte.textContent = p.icone || '🍔';
+  if (p.imagem_url) {
+    const img = new Image();
+    img.alt = '';
+    img.onload = () => { arte.textContent = ''; arte.appendChild(img); arte.classList.add('destaque__arte--foto'); };
+    img.src = p.imagem_url; // se a foto falhar, fica o emoji
+  }
   $('#destaque').hidden = false;
 }

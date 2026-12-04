@@ -148,3 +148,5 @@ body { background: var(--bg); }
 .selo-casa--esgotado { background: var(--danger-soft); color: var(--danger); }
 .item--esgotado h3, .item--esgotado strong { color: var(--muted); }
 .item--esgotado strong { text-decoration: line-through; }
+.destaque__arte--foto { padding: 0; overflow: hidden; }
+.destaque__arte--foto img { width: 100%; height: 100%; object-fit: cover; }

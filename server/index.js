@@ -13,6 +13,7 @@ const { router: rotasPublicas, mesaPorToken } = require('./routes/publico');
 const rotasAuth = require('./routes/auth');
 const rotasEquipe = require('./routes/equipe');
 const rotasAdmin = require('./routes/admin');
+const { UPLOAD_DIR } = require('./services/uploads');
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -41,6 +42,8 @@ const sessao = session({
 app.use(express.json({ limit: '50kb' }));
 app.use(sessao);
 app.use(express.static(path.join(__dirname, '..', 'public')));
+// Fotos dos produtos: nome aleatório e único, então podem ficar em cache por muito tempo
+app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '30d', immutable: true, fallthrough: false }));
 
 app.use('/api', rotasPublicas);
 app.use('/api/auth', rotasAuth);
@@ -52,6 +55,7 @@ app.use('/api', (req, res) => res.status(404).json({ erro: 'Rota não encontrada
 // Tratamento central de erros: erros "esperados" têm .status; o resto vira 500 sem vazar detalhes
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ erro: 'JSON inválido.' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ erro: 'Arquivo grande demais.' });
   const status = err.status || 500;
   if (status === 500) console.error(err);
   res.status(status).json({ erro: status === 500 ? 'Erro interno no servidor.' : err.message });

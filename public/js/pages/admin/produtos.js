@@ -130,19 +130,34 @@ function formProduto(p) {
           </select></label>
         <label class="campo"><span>Preço (R$)</span>
           <input class="input" name="preco" inputmode="decimal" placeholder="0,00" required value="${preco}"></label>
-        <label class="campo inteira"><span>URL da imagem (opcional)</span>
-          <input class="input" name="imagem_url" type="url" placeholder="https://…" value="${esc(p?.imagem_url)}"></label>
+        <div class="campo inteira"><span>Foto (opcional)</span>
+          <div class="foto-campo">
+            <div class="foto-campo__previa" id="foto-previa"></div>
+            <div class="foto-campo__acoes">
+              <label class="btn btn--pequeno">
+                <input type="file" id="foto-arquivo" accept="image/jpeg,image/png,image/webp" hidden>
+                <span id="foto-rotulo">Escolher foto</span>
+              </label>
+              <button type="button" class="btn btn--pequeno btn--fantasma btn--perigo" id="foto-remover">Remover</button>
+              <small>JPG, PNG ou WebP. A imagem é reduzida automaticamente.</small>
+            </div>
+          </div>
+        </div>
         <label class="checkbox"><input type="checkbox" name="ativo" ${!p || p.ativo ? 'checked' : ''}> Visível no cardápio</label>
         <label class="checkbox"><input type="checkbox" name="destaque" ${p?.destaque ? 'checked' : ''}> Marcar como destaque</label>
       </div>`,
     aoSalvar: async form => {
       const f = form.elements;
+      // A foto só sobe na hora de salvar (cancelar o formulário não deixa arquivo órfão no servidor)
+      let imagem_url = foto.atual;
+      if (foto.nova) imagem_url = await enviarFoto(foto.nova);
+      else if (foto.remover) imagem_url = '';
       const body = {
         nome: f.nome.value,
         descricao: f.descricao.value,
         categoria_id: f.categoria_id.value,
         preco: f.preco.value.replace(/\./g, '').replace(',', '.') || f.preco.value,
-        imagem_url: f.imagem_url.value,
+        imagem_url,
         ativo: f.ativo.checked,
         destaque: f.destaque.checked,
       };
@@ -153,4 +168,61 @@ function formProduto(p) {
       render(alvoAtual);
     },
   });
+
+  const foto = { atual: p?.imagem_url || '', nova: null, remover: false };
+  const previa = () => {
+    const src = foto.nova ? URL.createObjectURL(foto.nova) : foto.remover ? '' : foto.atual;
+    const icone = categorias.find(c => c.id === p?.categoria_id)?.icone || '📷';
+    $('#foto-previa').innerHTML = src ? `<img src="${esc(src)}" alt="Prévia da foto">` : `<span>${esc(icone)}</span>`;
+    $('#foto-rotulo').textContent = src ? 'Trocar foto' : 'Escolher foto';
+    $('#foto-remover').hidden = !src;
+  };
+  $('#foto-arquivo').addEventListener('change', async e => {
+    const arquivo = e.target.files[0];
+    e.target.value = '';
+    if (!arquivo) return;
+    try {
+      foto.nova = await reduzirImagem(arquivo);
+      foto.remover = false;
+      previa();
+    } catch (err) {
+      toast(err.message, 'erro');
+    }
+  });
+  $('#foto-remover').addEventListener('click', () => { foto.nova = null; foto.remover = true; previa(); });
+  previa();
+}
+
+/* ---------------- Foto: reduz no navegador e envia ---------------- */
+const LADO_MAX = 1000;
+
+async function reduzirImagem(arquivo) {
+  if (!/^image\/(jpeg|png|webp)$/.test(arquivo.type)) throw new Error('Escolha uma imagem JPG, PNG ou WebP.');
+  if (arquivo.size > 25 * 1024 * 1024) throw new Error('Imagem muito grande (máx. 25 MB).');
+  let bmp;
+  try {
+    bmp = await createImageBitmap(arquivo, { imageOrientation: 'from-image' });
+  } catch {
+    throw new Error('Não foi possível ler essa imagem.');
+  }
+  const escala = Math.min(1, LADO_MAX / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bmp.width * escala);
+  canvas.height = Math.round(bmp.height * escala);
+  canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close();
+  const gerar = tipo => new Promise(r => canvas.toBlob(r, tipo, 0.85));
+  let blob = await gerar('image/webp');
+  if (!blob || blob.type !== 'image/webp') blob = await gerar('image/jpeg'); // navegador sem WebP
+  if (!blob) throw new Error('Não foi possível processar a imagem.');
+  return blob;
+}
+
+async function enviarFoto(blob) {
+  const res = await fetch('/api/admin/upload', {
+    method: 'POST', headers: { 'Content-Type': blob.type }, body: blob, credentials: 'same-origin',
+  });
+  const dados = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(dados.erro || 'Falha ao enviar a foto.');
+  return dados.url;
 }
