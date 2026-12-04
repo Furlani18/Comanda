@@ -3,7 +3,10 @@ const bcrypt = require('bcryptjs');
 const QRCode = require('qrcode');
 const { db, novoToken } = require('../db');
 const { exigirLogin } = require('../middleware/auth');
-const { erro } = require('../services/pedidos');
+const pedidos = require('../services/pedidos');
+const estoque = require('../services/estoque');
+
+const { erro } = pedidos;
 
 const router = express.Router();
 router.use(exigirLogin('admin'));
@@ -55,6 +58,7 @@ router.get('/relatorio', (req, res) => {
     mais_vendidos: maisVendidos,
     por_hora: porHora,
     ultimos,
+    estoque: alertasEstoque(),
   });
 });
 
@@ -135,6 +139,62 @@ router.delete('/produtos/:id', (req, res) => {
   // itens_pedido guarda nome e preço, então o histórico continua íntegro
   db.prepare('DELETE FROM produtos WHERE id = ?').run(req.params.id);
   res.json({ ok: true });
+});
+
+/* ---------------- Pedidos (histórico e controle) ---------------- */
+const ehData = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+
+router.get('/pedidos', (req, res) => {
+  const hoje = new Date().toLocaleDateString('sv-SE');
+  const de = ehData(req.query.de) ? req.query.de : hoje;
+  const ate = ehData(req.query.ate) ? req.query.ate : de;
+  if (ate < de) throw erro(400, 'A data final precisa ser depois da inicial.');
+  const status = Object.keys(pedidos.TRANSICOES).includes(req.query.status) ? req.query.status : '';
+  const mesa = Number(req.query.mesa) || 0;
+  res.json({ de, ate, ...pedidos.buscarPedidosAdmin({ de, ate, status, mesa, busca: txt(req.query.busca, 40) }) });
+});
+
+router.get('/pedidos/:id', (req, res) => {
+  const pedido = pedidos.buscarPedido(Number(req.params.id));
+  if (!pedido) throw erro(404, 'Pedido não encontrado.');
+  pedido.historico = pedidos.historico(pedido.id);
+  pedido.proximos = pedidos.TRANSICOES[pedido.status];
+  res.json(pedido);
+});
+
+/* ---------------- Estoque ---------------- */
+function alertasEstoque() {
+  const a = estoque.alertas();
+  return { esgotados: a.esgotados || 0, baixos: a.baixos || 0 };
+}
+
+// Avisa os celulares quando um item esgota ou volta, para o cardápio se atualizar sozinho
+function avisarCardapio(req, r) {
+  if (r?.mudouDisponibilidade) req.app.get('io').emit('cardapio:atualizado');
+}
+
+router.get('/estoque', (req, res) => {
+  res.json({ produtos: estoque.listar(), alertas: alertasEstoque() });
+});
+
+router.get('/estoque/alertas', (req, res) => res.json(alertasEstoque()));
+
+router.put('/estoque/:id', (req, res) => {
+  const r = estoque.configurar(Number(req.params.id), req.body, req.session.usuario.nome);
+  avisarCardapio(req, r);
+  res.json({ ok: true });
+});
+
+router.post('/estoque/:id/movimentos', (req, res) => {
+  const r = estoque.lancar(Number(req.params.id), {
+    tipo: req.body.tipo, quantidade: req.body.quantidade, motivo: txt(req.body.motivo, 120),
+  }, req.session.usuario.nome);
+  avisarCardapio(req, r);
+  res.status(201).json({ saldo: r.saldo });
+});
+
+router.get('/estoque/:id/movimentos', (req, res) => {
+  res.json(estoque.movimentacoes(Number(req.params.id)));
 });
 
 /* ---------------- Mesas e QR Codes ---------------- */

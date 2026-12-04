@@ -6,13 +6,17 @@ let aoSalvarAtual = null;
  * Abre o modal genérico com um formulário.
  * aoSalvar(form) pode lançar Error — a mensagem aparece dentro do modal e ele continua aberto.
  */
-export function abrirModal({ titulo, html, rotuloSalvar = 'Salvar', aoSalvar }) {
+export function abrirModal({ titulo, html, rotuloSalvar = 'Salvar', aoSalvar, largo = false }) {
   $('#modal-titulo').textContent = titulo;
   $('#modal-corpo').innerHTML = html;
   $('#modal-salvar').textContent = rotuloSalvar;
+  // Sem aoSalvar = modal só de leitura (ex.: detalhe do pedido)
+  $('#modal-salvar').hidden = !aoSalvar;
+  $('#modal-cancelar').textContent = aoSalvar ? 'Cancelar' : 'Fechar';
+  $('#modal').classList.toggle('modal--largo', largo);
   aoSalvarAtual = aoSalvar;
   $('#modal').showModal();
-  $('#modal-corpo').querySelector('input, select, textarea')?.focus();
+  if (aoSalvar) $('#modal-corpo').querySelector('input, select, textarea')?.focus();
 }
 
 export function fecharModal() {

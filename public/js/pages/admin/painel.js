@@ -33,6 +33,14 @@ export async function render(alvo, data) {
       <div class="cartao indicador"><div class="indicador__rotulo">Cancelados</div><div class="indicador__valor">${r.cancelados}</div></div>
     </section>
 
+    ${r.estoque.esgotados + r.estoque.baixos ? `
+      <a class="aviso-estoque" href="#estoque">
+        <span aria-hidden="true">📦</span>
+        <span><strong>Atenção ao estoque:</strong>
+          ${[r.estoque.esgotados && `${r.estoque.esgotados} item(ns) esgotado(s)`, r.estoque.baixos && `${r.estoque.baixos} com estoque baixo`].filter(Boolean).join(' e ')}</span>
+        <span class="aviso-estoque__ir">Ver estoque →</span>
+      </a>` : ''}
+
     <div class="grade-2">
       <section class="cartao">
         <div class="cartao__cab"><h2>Mais vendidos</h2></div>
@@ -64,7 +72,7 @@ export async function render(alvo, data) {
     </div>
 
     <section class="cartao">
-      <div class="cartao__cab"><h2>Últimos pedidos</h2></div>
+      <div class="cartao__cab"><h2>Últimos pedidos</h2><a class="link" href="#pedidos">Ver todos →</a></div>
       ${r.ultimos.length ? `
         <div class="tabela-wrap">
           <table class="tabela">

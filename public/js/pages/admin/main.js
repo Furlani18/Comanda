@@ -5,8 +5,10 @@ import * as produtos from './produtos.js';
 import * as categorias from './categorias.js';
 import * as mesas from './mesas.js';
 import * as equipe from './equipe.js';
+import * as pedidos from './pedidos.js';
+import * as estoque from './estoque.js';
 
-const SECOES = { painel, produtos, categorias, mesas, equipe };
+const SECOES = { painel, pedidos, produtos, estoque, categorias, mesas, equipe };
 
 iniciar();
 
@@ -17,6 +19,7 @@ async function iniciar() {
   $('#btn-sair').addEventListener('click', sair);
   window.addEventListener('hashchange', navegar);
   navegar();
+  estoque.atualizarAlerta();
 }
 
 async function navegar() {

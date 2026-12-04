@@ -19,8 +19,9 @@ router.get('/mesa/:token', (req, res) => {
 router.get('/cardapio', (req, res) => {
   const categorias = db.prepare('SELECT id, nome, icone FROM categorias ORDER BY ordem, nome').all();
   const produtos = db.prepare(`
-    SELECT id, categoria_id, nome, descricao, preco_centavos, imagem_url, destaque
-    FROM produtos WHERE ativo = 1 ORDER BY destaque DESC, nome`).all();
+    SELECT id, categoria_id, nome, descricao, preco_centavos, imagem_url, destaque,
+           (estoque IS NOT NULL AND estoque <= 0) AS esgotado
+    FROM produtos WHERE ativo = 1 ORDER BY esgotado, destaque DESC, nome`).all();
   const resultado = categorias
     .map(c => ({ ...c, produtos: produtos.filter(p => p.categoria_id === c.id) }))
     .filter(c => c.produtos.length);
@@ -32,14 +33,16 @@ router.post('/pedidos', (req, res) => {
   const mesa = mesaPorToken(req.body.token);
   if (!mesa) return res.status(404).json({ erro: 'Mesa inválida.' });
 
-  const pedido = pedidos.criarPedido({
+  const { pedido, mudouCardapio } = pedidos.criarPedido({
     mesaId: mesa.id,
     clienteNome: req.body.cliente_nome,
     observacao: req.body.observacao,
     itens: req.body.itens,
   });
 
-  req.app.get('io').to('cozinha').emit('pedido:novo', pedido);
+  const io = req.app.get('io');
+  io.to('cozinha').emit('pedido:novo', pedido);
+  if (mudouCardapio) io.emit('cardapio:atualizado'); // algum item esgotou: celulares recarregam o cardápio
   res.status(201).json(pedido);
 });
 

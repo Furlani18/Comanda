@@ -144,3 +144,7 @@ body { background: var(--bg); }
   html { scroll-behavior: auto; }
   .destaque { transform: none; }
 }
+
+.selo-casa--esgotado { background: var(--danger-soft); color: var(--danger); }
+.item--esgotado h3, .item--esgotado strong { color: var(--muted); }
+.item--esgotado strong { text-decoration: line-through; }

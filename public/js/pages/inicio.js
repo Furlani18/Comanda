@@ -72,9 +72,9 @@ async function carregarCardapio() {
 
 function itemHTML(p) {
   return `
-    <li class="item">
+    <li class="item${p.esgotado ? ' item--esgotado' : ''}">
       <div class="item__linha">
-        <h3>${esc(p.nome)}${p.destaque ? ' <span class="selo-casa">da casa</span>' : ''}</h3>
+        <h3>${esc(p.nome)}${p.esgotado ? ' <span class="selo-casa selo-casa--esgotado">esgotado</span>' : p.destaque ? ' <span class="selo-casa">da casa</span>' : ''}</h3>
         <span class="item__pontos" aria-hidden="true"></span>
         <strong>${dinheiro(p.preco_centavos)}</strong>
       </div>
@@ -84,7 +84,7 @@ function itemHTML(p) {
 
 function mostrarDestaque(categorias) {
   const todos = categorias.flatMap(c => c.produtos.map(p => ({ ...p, icone: c.icone })));
-  const p = todos.find(x => x.destaque) || todos[0];
+  const p = todos.find(x => x.destaque && !x.esgotado) || todos.find(x => !x.esgotado);
   if (!p) return;
   $('#destaque-nome').textContent = p.nome;
   $('#destaque-desc').textContent = p.descricao || '';

@@ -34,8 +34,8 @@ async function iniciar() {
   $('#mesa-rotulo').textContent = `Mesa ${estado.mesa.numero}`;
   document.title = `Mesa ${estado.mesa.numero} — Brasa Burger`;
 
-  // Remove do carrinho produtos que saíram do cardápio desde a última visita
-  estado.carrinho = estado.carrinho.filter(i => estado.produtos.has(i.produto_id));
+  // Remove do carrinho produtos que saíram do cardápio (ou esgotaram) desde a última visita
+  estado.carrinho = estado.carrinho.filter(disponivel);
 
   renderCardapio();
   renderCarrinho();
@@ -53,6 +53,8 @@ function mostrarErroMesa(msg) {
 }
 
 /* =================== Cardápio =================== */
+const disponivel = item => estado.produtos.has(item.produto_id) && !estado.produtos.get(item.produto_id).esgotado;
+
 function imagemProduto(p) {
   return `${esc(p.icone)}${p.imagem_url ? `<img src="${esc(p.imagem_url)}" alt="" loading="lazy">` : ''}`;
 }
@@ -67,9 +69,10 @@ function renderCardapio() {
       <h2><span aria-hidden="true">${esc(c.icone)}</span> ${esc(c.nome)}</h2>
       <div class="produtos">
         ${c.produtos.map(p => `
-          <button class="produto" data-produto="${p.id}">
+          <button class="produto ${p.esgotado ? 'produto--esgotado' : ''}" data-produto="${p.id}" ${p.esgotado ? 'disabled aria-disabled="true"' : ''}>
             <div class="produto__info">
-              ${p.destaque ? '<span class="produto__selo">★ Mais pedido</span>' : ''}
+              ${p.esgotado ? '<span class="produto__selo produto__selo--esgotado">Esgotado</span>'
+                : p.destaque ? '<span class="produto__selo">★ Mais pedido</span>' : ''}
               <span class="produto__nome">${esc(p.nome)}</span>
               <span class="produto__desc">${esc(p.descricao)}</span>
               <span class="produto__preco">${dinheiro(p.preco_centavos)}</span>
@@ -106,7 +109,7 @@ function observarCategorias() {
 /* =================== Detalhe do produto =================== */
 function abrirProduto(id) {
   const p = estado.produtos.get(id);
-  if (!p) return;
+  if (!p || p.esgotado) return;
   estado.produtoAberto = p;
   estado.qtdAberta = 1;
   $('#prod-img').innerHTML = imagemProduto(p);
@@ -205,8 +208,8 @@ async function enviarPedido() {
     $('#dlg-pedidos').showModal();
   } catch (e) {
     toast(e.message, 'erro');
-    // Produto pode ter sido desativado enquanto o cliente montava o pedido
-    if (e.status === 400) recarregarCardapio();
+    // Produto pode ter sido desativado ou esgotado enquanto o cliente montava o pedido
+    if (e.status === 400 || e.status === 409) recarregarCardapio();
   } finally {
     btn.textContent = 'Enviar pedido para a cozinha';
     btn.disabled = estado.carrinho.length === 0;
@@ -218,7 +221,9 @@ async function recarregarCardapio() {
     estado.categorias = await api('/api/cardapio');
     estado.produtos.clear();
     estado.categorias.forEach(c => c.produtos.forEach(p => estado.produtos.set(p.id, { ...p, icone: c.icone })));
-    estado.carrinho = estado.carrinho.filter(i => estado.produtos.has(i.produto_id));
+    const antes = estado.carrinho.length;
+    estado.carrinho = estado.carrinho.filter(disponivel);
+    if (estado.carrinho.length < antes) toast('Um item esgotou e saiu do seu pedido.', 'erro');
     renderCardapio();
     salvarCarrinho();
   } catch { /* mantém o que já tem */ }
@@ -276,6 +281,8 @@ function conectarTempoReal() {
   const socket = io();
   // Reentra na sala a cada (re)conexão — cobre queda de Wi-Fi no celular
   socket.on('connect', () => socket.emit('entrar:mesa', token));
+  // Algum item esgotou ou voltou: atualiza o cardápio sem o cliente precisar recarregar
+  socket.on('cardapio:atualizado', recarregarCardapio);
   socket.on('pedido:atualizado', pedido => {
     const idx = estado.pedidos.findIndex(p => p.id === pedido.id);
     if (idx >= 0) estado.pedidos[idx] = pedido; else estado.pedidos.unshift(pedido);

@@ -12,8 +12,12 @@ router.get('/pedidos', (req, res) => {
 
 // Avançar / cancelar pedido
 router.patch('/pedidos/:id/status', (req, res) => {
-  const pedido = pedidos.atualizarStatus(Number(req.params.id), String(req.body.status));
+  const { pedido, mudouCardapio } = pedidos.atualizarStatus(Number(req.params.id), String(req.body.status), {
+    usuario: req.session.usuario.nome,
+    motivo: req.body.motivo,
+  });
   const io = req.app.get('io');
+  if (mudouCardapio) io.emit('cardapio:atualizado');
   io.to('cozinha').emit('pedido:atualizado', pedido);
   io.to(`mesa:${pedido.mesa_id}`).emit('pedido:atualizado', pedido);
   res.json(pedido);
