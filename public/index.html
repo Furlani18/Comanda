@@ -3,66 +3,144 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Comanda — Cardápio digital com pedidos em tempo real</title>
-  <meta name="description" content="Cardápio digital por QR Code com pedidos enviados em tempo real para a cozinha.">
+  <meta name="theme-color" content="#14120f">
+  <title>Brasa Burger — Hambúrguer artesanal na brasa</title>
+  <meta name="description" content="Hambúrguer artesanal na brasa, porções e chopp gelado. Peça direto da mesa pelo QR Code.">
   <link rel="stylesheet" href="/css/base.css">
-  <style>
-    .inicio { max-width: 980px; margin: 0 auto; padding: 72px 22px 60px; }
-    .inicio__tag { display: inline-block; padding: .3rem .8rem; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-weight: 600; font-size: .85rem; }
-    .inicio h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -.02em; margin: 18px 0 14px; max-width: 760px; }
-    .inicio > p { font-size: 1.15rem; color: var(--ink-2); max-width: 620px; }
-    .acessos { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-top: 44px; }
-    .acesso { display: grid; gap: .5rem; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s, border-color .15s; }
-    .acesso:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #d9cdbc; }
-    .acesso__icone { font-size: 1.8rem; }
-    .acesso strong { font-size: 1.1rem; }
-    .acesso span { color: var(--muted); font-size: .93rem; }
-    .acesso em { font-style: normal; color: var(--brand); font-weight: 600; margin-top: .3rem; }
-    .fluxo { margin-top: 56px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); counter-reset: passo; }
-    .fluxo li { list-style: none; padding: 16px; border-left: 3px solid var(--brand); background: var(--surface-2); border-radius: 0 12px 12px 0; font-size: .93rem; color: var(--ink-2); }
-    .fluxo li::before { counter-increment: passo; content: counter(passo) '. '; font-weight: 700; color: var(--brand); }
-  </style>
+  <link rel="stylesheet" href="/css/inicio.css">
 </head>
 <body>
-  <main class="inicio">
-    <span class="inicio__tag">Projeto de portfólio · Node.js + Socket.io</span>
-    <h1>Cardápio digital com pedidos direto na cozinha.</h1>
-    <p>O cliente escaneia o QR Code da mesa, monta o pedido no celular e a cozinha recebe na hora, sem garçom anotando e sem papel.</p>
-
-    <div class="acessos">
-      <a class="acesso" href="#" id="link-mesa">
-        <span class="acesso__icone" aria-hidden="true">📱</span>
-        <strong>Sou cliente</strong>
-        <span>Abre o cardápio como se tivesse escaneado o QR da Mesa 1.</span>
-        <em>Abrir cardápio →</em>
+  <header class="cab" id="cab">
+    <div class="cab__dentro">
+      <a class="marca" href="/" aria-label="Brasa Burger, início">
+        <span class="marca__selo" aria-hidden="true">🔥</span>
+        <span>Brasa Burger</span>
       </a>
-      <a class="acesso" href="/cozinha.html">
-        <span class="acesso__icone" aria-hidden="true">👨‍🍳</span>
-        <strong>Cozinha</strong>
-        <span>Painel em tempo real com os pedidos chegando.</span>
-        <em>cozinha@comanda.local · cozinha123</em>
-      </a>
-      <a class="acesso" href="/admin.html">
-        <span class="acesso__icone" aria-hidden="true">📊</span>
-        <strong>Administração</strong>
-        <span>Faturamento, produtos, mesas e QR Codes.</span>
-        <em>admin@comanda.local · admin123</em>
-      </a>
+      <nav class="cab__nav" aria-label="Principal">
+        <a href="#cardapio">Cardápio</a>
+        <a href="#como-pedir">Como pedir</a>
+        <a href="#visite">Visite</a>
+      </nav>
+      <a class="btn btn--primario btn--pequeno cab__cta" href="#como-pedir" data-pedir>Fazer pedido</a>
     </div>
+  </header>
 
-    <ol class="fluxo">
-      <li>Entre na cozinha e, em outra aba (ou no celular), abra o cardápio.</li>
-      <li>Faça um pedido pelo cardápio.</li>
-      <li>Veja ele aparecer na cozinha, com alerta sonoro.</li>
-      <li>Avance o status e acompanhe a mudança no celular do cliente.</li>
-    </ol>
+  <section class="hero">
+    <div class="hero__dentro">
+      <div class="hero__texto">
+        <p class="sobretitulo">Hamburgueria artesanal · desde 2019</p>
+        <h1>Feito na brasa.<br><em>Pedido na mesa.</em></h1>
+        <p class="hero__lead">Blend de 180g moído na casa, pão brioche e fogo de verdade. Escaneie o QR Code da sua mesa e o pedido vai direto para a cozinha, sem fila e sem esperar o garçom.</p>
+        <div class="hero__acoes">
+          <a class="btn btn--primario btn--grande" href="#como-pedir" data-pedir>Fazer pedido</a>
+          <a class="btn btn--grande btn--contorno" href="#cardapio">Ver cardápio</a>
+        </div>
+        <ul class="hero__fatos">
+          <li><strong>180g</strong><span>blend da casa</span></li>
+          <li><strong>~20 min</strong><span>da chapa à mesa</span></li>
+          <li><strong>Ter–Dom</strong><span>a partir das 18h</span></li>
+        </ul>
+      </div>
+
+      <aside class="destaque" id="destaque" aria-label="Destaque da casa" hidden>
+        <span class="destaque__fita">Destaque da casa</span>
+        <div class="destaque__arte" aria-hidden="true">🍔</div>
+        <h2 id="destaque-nome"></h2>
+        <p id="destaque-desc"></p>
+        <div class="destaque__rodape">
+          <strong id="destaque-preco"></strong>
+          <a href="#cardapio">Ver no cardápio →</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="faixa" aria-label="Informações rápidas">
+    <div class="faixa__dentro">
+      <div><span aria-hidden="true">🕕</span><p><strong>Aberto hoje</strong><span id="horario-hoje">18h às 23h30</span></p></div>
+      <div><span aria-hidden="true">📍</span><p><strong>Rua das Brasas, 180</strong><span>Centro</span></p></div>
+      <div><span aria-hidden="true">📱</span><p><strong>Pedido pela mesa</strong><span>QR Code em todas as mesas</span></p></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="secao" id="cardapio">
+      <div class="secao__dentro">
+        <header class="secao__cab">
+          <p class="sobretitulo">Cardápio</p>
+          <h2>Do fogo para a mesa</h2>
+          <p>Tudo preparado na hora. Os pratos marcados como <span class="selo-casa">da casa</span> são os preferidos de quem já veio.</p>
+        </header>
+
+        <div class="abas" id="abas" role="tablist" aria-label="Categorias"></div>
+        <div class="menu" id="menu" aria-live="polite">
+          <div class="carregando" aria-label="Carregando cardápio"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao secao--clara" id="como-pedir">
+      <div class="secao__dentro">
+        <header class="secao__cab">
+          <p class="sobretitulo">Como pedir</p>
+          <h2>Seu pedido em três passos</h2>
+        </header>
+        <ol class="passos">
+          <li>
+            <span class="passos__num">01</span>
+            <h3>Escaneie o QR Code</h3>
+            <p>Cada mesa tem o seu. Abra a câmera do celular e toque no link, sem baixar nenhum app.</p>
+          </li>
+          <li>
+            <span class="passos__num">02</span>
+            <h3>Monte o pedido</h3>
+            <p>Escolha os pratos, ajuste a quantidade e deixe uma observação, como "sem cebola" ou "ponto bem passado".</p>
+          </li>
+          <li>
+            <span class="passos__num">03</span>
+            <h3>Acompanhe ao vivo</h3>
+            <p>O pedido chega na cozinha na hora e você vê no celular quando ele entra em preparo e quando fica pronto.</p>
+          </li>
+        </ol>
+        <div class="demo" id="demo" hidden>
+          <p><strong>Quer experimentar agora?</strong> Abra o cardápio da Mesa 1 como se tivesse escaneado o QR Code.</p>
+          <a class="btn btn--primario" id="link-mesa" href="#">Abrir cardápio da mesa →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="visite" id="visite">
+      <div class="secao__dentro visite__grade">
+        <div>
+          <p class="sobretitulo">Visite</p>
+          <h2>Puxe uma cadeira.</h2>
+          <p class="visite__texto">Ambiente descontraído, chopp gelado e a chapa sempre quente. Não precisa reservar: chegou, sentou, pediu.</p>
+          <address>
+            Rua das Brasas, 180 · Centro<br>
+            Estacionamento conveniado na esquina
+          </address>
+        </div>
+        <div class="horarios">
+          <h3>Horário de funcionamento</h3>
+          <dl id="horarios">
+            <div data-dias="1"><dt>Segunda</dt><dd>Fechado</dd></div>
+            <div data-dias="2,3,4"><dt>Terça a quinta</dt><dd>18h – 23h</dd></div>
+            <div data-dias="5,6"><dt>Sexta e sábado</dt><dd>18h – 0h30</dd></div>
+            <div data-dias="0"><dt>Domingo</dt><dd>18h – 23h30</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
   </main>
-  <script type="module">
-    fetch('/api/demo/mesa').then(r => r.ok ? r.json() : null).then(d => {
-      const link = document.getElementById('link-mesa');
-      if (d) link.href = d.url;
-      else link.remove();
-    });
-  </script>
+
+  <footer class="rodape">
+    <div class="rodape__dentro">
+      <a class="marca" href="/"><span class="marca__selo" aria-hidden="true">🔥</span><span>Brasa Burger</span></a>
+      <p>© <span id="ano"></span> Brasa Burger. Pedidos pela mesa com o sistema Comanda.</p>
+      <a class="rodape__equipe" href="/login.html">Área da equipe →</a>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/pages/inicio.js"></script>
 </body>
 </html>
