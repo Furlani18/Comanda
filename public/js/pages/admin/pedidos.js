@@ -1,5 +1,5 @@
 import { api } from '../../api.js';
-import { $, $$, esc, dinheiro, hora, parseData, toast, STATUS } from '../../utils.js';
+import { $, $$, esc, dinheiro, hora, parseData, toast, STATUS, fotoProduto } from '../../utils.js';
 import { abrirModal, fecharModal } from './modal.js';
 
 const ACAO = {
@@ -167,7 +167,7 @@ async function abrirPedido(id) {
         <tbody>
           ${p.itens.map(i => `
             <tr>
-              <td>${esc(i.nome_produto)}${i.observacao ? `<small class="obs">⚠ ${esc(i.observacao)}</small>` : ''}</td>
+              <td><div class="produto-cel">${fotoProduto(i.imagem_url, i.icone, 'foto-prod--p')}<div>${esc(i.nome_produto)}${i.observacao ? `<small class="obs">⚠ ${esc(i.observacao)}</small>` : ''}</div></div></td>
               <td class="num">${i.quantidade}</td>
               <td class="num">${dinheiro(i.preco_unit_centavos)}</td>
               <td class="num">${dinheiro(i.preco_unit_centavos * i.quantidade)}</td>

@@ -99,6 +99,9 @@ body { background: var(--bg); }
 .item { padding: 22px 0; border-bottom: 1px solid var(--line); }
 @media (min-width: 860px) { .item:nth-last-child(-n+2):nth-child(odd), .item:last-child { border-bottom: 0; } }
 @media (max-width: 859px) { .item:last-child { border-bottom: 0; } }
+.item { display: flex; align-items: flex-start; gap: 16px; }
+.item__texto { flex: 1; min-width: 0; }
+.item--esgotado .foto-prod { filter: grayscale(1); opacity: .6; }
 .item__linha { display: flex; align-items: baseline; gap: 10px; }
 .item h3 { font-family: var(--font-display); font-size: 1.18rem; font-weight: 600; }
 .item__pontos { flex: 1; min-width: 20px; border-bottom: 2px dotted #d6cabb; transform: translateY(-4px); }

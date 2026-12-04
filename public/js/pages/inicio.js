@@ -1,4 +1,4 @@
-import { $, $$, esc, dinheiro } from '../utils.js';
+import { $, $$, esc, dinheiro, fotoProduto } from '../utils.js';
 
 $('#ano').textContent = new Date().getFullYear();
 
@@ -60,7 +60,7 @@ async function carregarCardapio() {
     $$('.aba', abas).forEach(b => b.setAttribute('aria-selected', String(b.dataset.cat === String(id))));
     const cat = categorias.find(c => String(c.id) === String(id));
     menu.setAttribute('aria-labelledby', `aba-${cat.id}`);
-    menu.innerHTML = `<ul class="menu__lista">${cat.produtos.map(itemHTML).join('')}</ul>`;
+    menu.innerHTML = `<ul class="menu__lista">${cat.produtos.map(p => itemHTML(p, cat.icone)).join('')}</ul>`;
   };
 
   abas.addEventListener('click', e => {
@@ -70,15 +70,18 @@ async function carregarCardapio() {
   selecionar(categorias[0].id);
 }
 
-function itemHTML(p) {
+function itemHTML(p, icone) {
   return `
     <li class="item${p.esgotado ? ' item--esgotado' : ''}">
+      ${fotoProduto(p.imagem_url, icone, 'foto-prod--g')}
+      <div class="item__texto">
       <div class="item__linha">
         <h3>${esc(p.nome)}${p.esgotado ? ' <span class="selo-casa selo-casa--esgotado">esgotado</span>' : p.destaque ? ' <span class="selo-casa">da casa</span>' : ''}</h3>
         <span class="item__pontos" aria-hidden="true"></span>
         <strong>${dinheiro(p.preco_centavos)}</strong>
       </div>
       ${p.descricao ? `<p>${esc(p.descricao)}</p>` : ''}
+      </div>
     </li>`;
 }
 

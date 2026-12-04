@@ -80,7 +80,7 @@ function configurar(produtoId, { controlar, quantidade, estoque_minimo }, usuari
 function listar() {
   const hoje = new Date().toLocaleDateString('sv-SE');
   return db.prepare(`
-    SELECT p.id, p.nome, p.ativo, p.estoque, p.estoque_minimo, p.categoria_id,
+    SELECT p.id, p.nome, p.imagem_url, p.ativo, p.estoque, p.estoque_minimo, p.categoria_id,
            c.nome AS categoria_nome, c.icone AS categoria_icone,
            COALESCE((SELECT -SUM(m.quantidade) FROM movimentacoes_estoque m
                      WHERE m.produto_id = p.id AND m.tipo IN ('venda','estorno') AND date(m.criado_em) = ?), 0) AS vendidos_hoje

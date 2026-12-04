@@ -52,9 +52,10 @@ body { background: #14120f; color: #f3eee7; min-height: 100dvh; display: flex; f
 @keyframes piscar { 50% { opacity: .6; } }
 
 .ticket__itens { list-style: none; margin: 0; padding: 4px 14px 10px; display: grid; gap: 6px; }
-.ticket__itens li { display: grid; grid-template-columns: 34px 1fr; font-size: 1.02rem; }
+.ticket__itens li { display: grid; grid-template-columns: 34px 30px 1fr; align-items: center; column-gap: 8px; font-size: 1.02rem; }
 .ticket__itens b { font-size: 1.05rem; }
-.ticket__itens em { grid-column: 2; font-size: .85rem; color: var(--danger); font-style: normal; font-weight: 600; }
+.ticket__itens .foto-prod { width: 30px; height: 30px; border-radius: 7px; font-size: .95rem; }
+.ticket__itens em { grid-column: 3; font-size: .85rem; color: var(--danger); font-style: normal; font-weight: 600; }
 .ticket__obs { margin: 0 14px 10px; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft); color: #78350f; font-size: .88rem; font-weight: 500; }
 
 .ticket__acoes { display: flex; gap: 8px; padding: 10px 14px 14px; }

@@ -9,6 +9,20 @@ export function esc(valor) {
   }[c]));
 }
 
+/**
+ * Miniatura padrão de produto, usada em todo o site: a foto enviada no admin
+ * ou, sem foto, o emoji da categoria. `classe` ajusta o tamanho (ex.: 'foto-prod--g').
+ */
+export function fotoProduto(url, reserva = '🍽️', classe = '') {
+  return `<span class="foto-prod ${classe}"><span aria-hidden="true">${esc(reserva || '🍽️')}</span>${
+    url ? `<img src="${esc(url)}" alt="" loading="lazy">` : ''}</span>`;
+}
+
+// Foto que não carrega (arquivo apagado, link quebrado) some e deixa o emoji aparecer
+document.addEventListener('error', e => {
+  if (e.target instanceof HTMLImageElement && e.target.parentElement?.classList.contains('foto-prod')) e.target.remove();
+}, true);
+
 export const $ = (sel, raiz = document) => raiz.querySelector(sel);
 export const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
 

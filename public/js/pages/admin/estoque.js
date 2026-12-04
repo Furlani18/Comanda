@@ -1,5 +1,5 @@
 import { api } from '../../api.js';
-import { $, $$, esc, parseData, toast } from '../../utils.js';
+import { $, $$, esc, parseData, toast, fotoProduto } from '../../utils.js';
 import { abrirModal } from './modal.js';
 
 const TIPO = {
@@ -101,7 +101,7 @@ function renderLinhas() {
       <tr class="${p.ativo ? '' : 'inativo'}">
         <td>
           <div class="produto-cel">
-            <span class="produto-cel__img">${esc(p.categoria_icone)}</span>
+            ${fotoProduto(p.imagem_url, p.categoria_icone)}
             <div>${esc(p.nome)}<small>${esc(p.categoria_nome)}${p.ativo ? '' : ' · fora do cardápio'}</small></div>
           </div>
         </td>

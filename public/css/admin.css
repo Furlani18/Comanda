@@ -62,8 +62,6 @@
 .tabela .num { text-align: right; font-variant-numeric: tabular-nums; }
 .tabela .acoes { text-align: right; white-space: nowrap; }
 .produto-cel { display: flex; align-items: center; gap: .75rem; }
-.produto-cel__img { width: 42px; height: 42px; border-radius: 10px; flex: none; display: grid; place-items: center; background: var(--brand-soft); overflow: hidden; font-size: 1.2rem; }
-.produto-cel__img img { width: 100%; height: 100%; object-fit: cover; }
 .produto-cel small { display: block; color: var(--muted); max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .filtros { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 14px; }

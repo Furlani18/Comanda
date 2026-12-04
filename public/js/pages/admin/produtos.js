@@ -1,5 +1,5 @@
 import { api } from '../../api.js';
-import { $, $$, esc, dinheiro, toast } from '../../utils.js';
+import { $, $$, esc, dinheiro, toast, fotoProduto } from '../../utils.js';
 import { abrirModal } from './modal.js';
 
 let produtos = [];
@@ -58,7 +58,7 @@ function renderLinhas() {
     <tr class="${p.ativo ? '' : 'inativo'}">
       <td>
         <div class="produto-cel">
-          <span class="produto-cel__img">${p.imagem_url ? `<img src="${esc(p.imagem_url)}" alt="" loading="lazy">` : esc(iconeCat(p.categoria_id))}</span>
+          ${fotoProduto(p.imagem_url, iconeCat(p.categoria_id))}
           <div>${esc(p.nome)} ${p.destaque ? '<span class="selo selo--laranja">Destaque</span>' : ''}<small>${esc(p.descricao)}</small></div>
         </div>
       </td>

@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { $, $$, esc, dinheiro, hora, toast, armazenamento, STATUS } from '../utils.js';
+import { $, $$, esc, dinheiro, hora, toast, armazenamento, STATUS, fotoProduto } from '../utils.js';
 
 const token = new URLSearchParams(location.search).get('t');
 const CHAVE_CARRINHO = `comanda:carrinho:${token}`;
@@ -166,6 +166,7 @@ function renderCarrinho() {
         const p = estado.produtos.get(i.produto_id);
         return `
           <li class="carrinho-item">
+            ${fotoProduto(p.imagem_url, p.icone)}
             <span class="carrinho-item__nome">${esc(p.nome)}</span>
             <span class="carrinho-item__preco">${dinheiro(p.preco_centavos * i.quantidade)}</span>
             ${i.observacao ? `<span class="carrinho-item__obs">“${esc(i.observacao)}”</span>` : ''}
@@ -267,7 +268,7 @@ function renderMeusPedidos(destacarId) {
                 ${PASSOS.map((s, i) => `<span class="progresso__passo ${i < idxAtual || p.status === 'entregue' ? 'feito' : i === idxAtual ? 'atual' : ''}">${STATUS[s].rotulo}</span>`).join('')}
               </div>` : ''}
             <ul class="meu-pedido__itens">
-              ${p.itens.map(i => `<li>${i.quantidade}× ${esc(i.nome_produto)}${i.observacao ? ` <em>(${esc(i.observacao)})</em>` : ''}</li>`).join('')}
+              ${p.itens.map(i => `<li>${fotoProduto(i.imagem_url, i.icone, 'foto-prod--p')}<span>${i.quantidade}× ${esc(i.nome_produto)}${i.observacao ? ` <em>(${esc(i.observacao)})</em>` : ''}</span></li>`).join('')}
             </ul>
             <div class="meu-pedido__total"><span>Total</span><span>${dinheiro(p.total_centavos)}</span></div>
           </article>`;

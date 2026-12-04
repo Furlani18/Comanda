@@ -12,13 +12,20 @@ const TRANSICOES = {
   cancelado:  [],
 };
 
+// Itens já com a foto atual do produto e o emoji da categoria (para a miniatura padrão do site)
+const SELECT_ITENS = `
+  SELECT i.*, COALESCE(pr.imagem_url, '') AS imagem_url, COALESCE(c.icone, '🍽️') AS icone
+  FROM itens_pedido i
+  LEFT JOIN produtos pr ON pr.id = i.produto_id
+  LEFT JOIN categorias c ON c.id = pr.categoria_id`;
+
 function buscarPedido(id) {
   const pedido = db.prepare(`
     SELECT p.*, m.numero AS mesa_numero
     FROM pedidos p JOIN mesas m ON m.id = p.mesa_id
     WHERE p.id = ?`).get(id);
   if (!pedido) return null;
-  pedido.itens = db.prepare('SELECT * FROM itens_pedido WHERE pedido_id = ? ORDER BY id').all(id);
+  pedido.itens = db.prepare(`${SELECT_ITENS} WHERE i.pedido_id = ? ORDER BY i.id`).all(id);
   return pedido;
 }
 
@@ -40,7 +47,7 @@ function listarPedidos({ status, mesaId, desde } = {}) {
 
   if (!pedidos.length) return [];
   const ids = pedidos.map(p => p.id);
-  const itens = db.prepare(`SELECT * FROM itens_pedido WHERE pedido_id IN (${ids.map(() => '?').join(',')}) ORDER BY id`).all(...ids);
+  const itens = db.prepare(`${SELECT_ITENS} WHERE i.pedido_id IN (${ids.map(() => '?').join(',')}) ORDER BY i.id`).all(...ids);
   const porPedido = {};
   itens.forEach(i => (porPedido[i.pedido_id] ||= []).push(i));
   pedidos.forEach(p => { p.itens = porPedido[p.id] || []; });

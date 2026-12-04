@@ -1,5 +1,5 @@
 import { api, exigirLogin, sair } from '../api.js';
-import { $, $$, esc, hora, minutosDesde, toast, armazenamento } from '../utils.js';
+import { $, $$, esc, hora, minutosDesde, toast, armazenamento, fotoProduto } from '../utils.js';
 
 const PROXIMO = {
   recebido:   { status: 'preparando', rotulo: 'Começar preparo' },
@@ -65,7 +65,7 @@ function ticket(p, novo) {
       </div>
       <ul class="ticket__itens">
         ${p.itens.map(i => `
-          <li><b>${i.quantidade}×</b><span>${esc(i.nome_produto)}</span>${i.observacao ? `<em>⚠ ${esc(i.observacao)}</em>` : ''}</li>`).join('')}
+          <li><b>${i.quantidade}×</b>${fotoProduto(i.imagem_url, i.icone)}<span>${esc(i.nome_produto)}</span>${i.observacao ? `<em>⚠ ${esc(i.observacao)}</em>` : ''}</li>`).join('')}
       </ul>
       ${p.observacao ? `<p class="ticket__obs">📝 ${esc(p.observacao)}</p>` : ''}
       <div class="ticket__acoes">
