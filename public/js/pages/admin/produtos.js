@@ -1,6 +1,7 @@
 import { api } from '../../api.js';
 import { $, $$, esc, dinheiro, toast, fotoProduto } from '../../utils.js';
 import { abrirModal } from './modal.js';
+import { destacarDepois } from './efeitos.js';
 
 let produtos = [];
 let categorias = [];
@@ -55,7 +56,7 @@ function renderLinhas() {
   const iconeCat = id => categorias.find(c => c.id === id)?.icone || '🍽️';
 
   $('#tbody-produtos').innerHTML = lista.length ? lista.map(p => `
-    <tr class="${p.ativo ? '' : 'inativo'}">
+    <tr class="${p.ativo ? '' : 'inativo'}" data-linha="${p.id}">
       <td>
         <div class="produto-cel">
           ${fotoProduto(p.imagem_url, iconeCat(p.categoria_id))}
@@ -163,7 +164,8 @@ function formProduto(p) {
       };
       // Aceita "32,90" e "32.90"
       if (/^\d+\.\d{1,2}$/.test(f.preco.value.trim())) body.preco = f.preco.value.trim();
-      await api(p ? `/api/admin/produtos/${p.id}` : '/api/admin/produtos', { method: p ? 'PUT' : 'POST', body });
+      const salvo = await api(p ? `/api/admin/produtos/${p.id}` : '/api/admin/produtos', { method: p ? 'PUT' : 'POST', body });
+      destacarDepois(p ? p.id : salvo?.id);
       toast(p ? 'Produto atualizado' : 'Produto criado');
       render(alvoAtual);
     },

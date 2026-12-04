@@ -47,8 +47,8 @@ export async function render(alvo, data) {
         <div class="cartao__corpo">
           ${r.mais_vendidos.length ? `
             <ol class="ranking">
-              ${r.mais_vendidos.map(p => `
-                <li>
+              ${r.mais_vendidos.map((p, i) => `
+                <li style="--i:${i}">
                   <span>${esc(p.nome)}</span>
                   <span><strong>${p.quantidade}</strong> <small>· ${dinheiro(p.total_centavos)}</small></span>
                   <span class="ranking__barra"><i style="width:${(p.quantidade / maxVend) * 100}%"></i></span>
@@ -62,7 +62,7 @@ export async function render(alvo, data) {
         <div class="cartao__corpo">
           <div class="grafico-horas" role="img" aria-label="Gráfico de pedidos por hora">
             ${horas.map(h => `
-              <div class="grafico-horas__col">
+              <div class="grafico-horas__col" data-dica="${h.hora}h–${(h.hora + 1) % 24}h · ${h.pedidos} pedido${h.pedidos === 1 ? '' : 's'}" style="--i:${h.hora - ini}">
                 <div class="grafico-horas__barra" style="height:${(h.pedidos / maxHora) * 85}%">${h.pedidos ? `<span>${h.pedidos}</span>` : ''}</div>
                 <small>${h.hora}h</small>
               </div>`).join('')}

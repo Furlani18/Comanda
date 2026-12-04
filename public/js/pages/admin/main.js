@@ -7,6 +7,7 @@ import * as mesas from './mesas.js';
 import * as equipe from './equipe.js';
 import * as pedidos from './pedidos.js';
 import * as estoque from './estoque.js';
+import { ligarEfeitos } from './efeitos.js';
 
 const SECOES = { painel, pedidos, produtos, estoque, categorias, mesas, equipe };
 
@@ -17,6 +18,7 @@ async function iniciar() {
   if (!user) return;
   $('#usuario-nome').textContent = user.nome;
   $('#btn-sair').addEventListener('click', sair);
+  ligarEfeitos($('#conteudo'));
   window.addEventListener('hashchange', navegar);
   navegar();
   estoque.atualizarAlerta();

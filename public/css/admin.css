@@ -184,3 +184,43 @@ dialog.modal.modal--largo { width: min(760px, calc(100vw - 24px)); }
 .foto-campo__acoes label.btn { cursor: pointer; }
 .foto-campo__acoes small { flex-basis: 100%; color: var(--muted); font-size: .8rem; }
 .foto-campo__acoes [hidden] { display: none; }
+
+/* ================= Interatividade ================= */
+/* Conteúdo de cada seção entra suave */
+#conteudo > * { animation: secao-entrar .35s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes secao-entrar { from { opacity: 0; transform: translateY(8px); } }
+
+/* Indicadores com leve elevação */
+.indicador { transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s; }
+.indicador:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+/* Gráfico: barras crescem de baixo para cima, em sequência, com dica ao passar o mouse */
+.grafico-horas__barra { transform-origin: bottom; animation: crescer-y .6s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 35ms); transition: filter .2s, opacity .2s; }
+@keyframes crescer-y { from { transform: scaleY(0); } }
+.grafico-horas__col { position: relative; cursor: default; }
+.grafico-horas:hover .grafico-horas__barra { opacity: .45; }
+.grafico-horas__col:hover .grafico-horas__barra { opacity: 1; filter: brightness(1.1); }
+.grafico-horas__col::after {
+  content: attr(data-dica); position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 3;
+  padding: 5px 9px; border-radius: 8px; background: var(--ink); color: #fff; font-size: .75rem; font-weight: 600; white-space: nowrap;
+  opacity: 0; transform: translate(-50%, 4px); transition: opacity .15s, transform .15s; pointer-events: none;
+}
+.grafico-horas__col:hover::after { opacity: 1; transform: translate(-50%, 0); }
+
+/* Barras do ranking e do estoque enchem da esquerda */
+.ranking__barra i, .estoque-barra i { transform-origin: left; animation: crescer-x .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+.ranking li { animation: secao-entrar .4s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+.ranking li .ranking__barra i { animation-delay: calc(var(--i, 0) * 60ms + .1s); }
+@keyframes crescer-x { from { transform: scaleX(0); } }
+
+/* Linha que acabou de ser salva pisca em laranja suave */
+.tabela tr.linha--destaque td { animation: linha-destaque 2.4s ease-out; }
+@keyframes linha-destaque { 0%, 30% { background: var(--brand-soft); } }
+
+/* Linhas com retorno ao passar o mouse */
+.tabela tbody tr td { transition: background .15s; }
+.tabela tbody tr:hover td { background: var(--surface-2); }
+
+/* Navegação lateral */
+.lateral__nav a { transition: background .15s, color .15s, transform .15s; }
+.lateral__nav a:hover { transform: translateX(2px); }

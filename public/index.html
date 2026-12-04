@@ -57,7 +57,7 @@
 
   <section class="faixa" aria-label="Informações rápidas">
     <div class="faixa__dentro">
-      <div><span aria-hidden="true">🕕</span><p><strong>Aberto hoje</strong><span id="horario-hoje">18h às 23h30</span></p></div>
+      <div><span aria-hidden="true">🕕</span><p><strong class="status-casa" id="status-casa"><i class="status-casa__ponto" aria-hidden="true"></i><span id="status-texto">Horário</span></strong><span id="horario-hoje">Ter–Dom a partir das 18h</span></p></div>
       <div><span aria-hidden="true">📍</span><p><strong>Rua das Brasas, 180</strong><span>Centro</span></p></div>
       <div><span aria-hidden="true">📱</span><p><strong>Pedido pela mesa</strong><span>QR Code em todas as mesas</span></p></div>
     </div>
@@ -140,6 +140,18 @@
       <a class="rodape__equipe" href="/login.html">Área da equipe →</a>
     </div>
   </footer>
+
+  <!-- Foto ampliada de um prato do cardápio -->
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-nome">
+    <figure>
+      <img id="lightbox-img" alt="">
+      <figcaption>
+        <div><h3 id="lightbox-nome"></h3><p id="lightbox-desc"></p></div>
+        <strong id="lightbox-preco"></strong>
+      </figcaption>
+    </figure>
+    <button type="button" class="lightbox__fechar" id="lightbox-fechar" aria-label="Fechar">✕</button>
+  </dialog>
 
   <script type="module" src="/js/pages/inicio.js"></script>
 </body>

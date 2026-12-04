@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { $, $$, esc, dinheiro, hora, toast, armazenamento, STATUS, fotoProduto } from '../utils.js';
+import { $, $$, esc, dinheiro, hora, toast, armazenamento, STATUS, fotoProduto, semMovimento, confete } from '../utils.js';
 
 const token = new URLSearchParams(location.search).get('t');
 const CHAVE_CARRINHO = `comanda:carrinho:${token}`;
@@ -12,6 +12,7 @@ const estado = {
   pedidos: [],
   produtoAberto: null,
   qtdAberta: 1,
+  statusVisto: new Map(),     // pedido id -> último status desenhado (para animar só o que mudou)
 };
 
 /* =================== Inicialização =================== */
@@ -37,7 +38,7 @@ async function iniciar() {
   // Remove do carrinho produtos que saíram do cardápio (ou esgotaram) desde a última visita
   estado.carrinho = estado.carrinho.filter(disponivel);
 
-  renderCardapio();
+  renderCardapio({ entrada: true });
   renderCarrinho();
   ligarEventos();
   conectarTempoReal();
@@ -59,7 +60,8 @@ function imagemProduto(p) {
   return `${esc(p.icone)}${p.imagem_url ? `<img src="${esc(p.imagem_url)}" alt="" loading="lazy">` : ''}`;
 }
 
-function renderCardapio() {
+function renderCardapio({ entrada = false } = {}) {
+  $('#cardapio').classList.toggle('cardapio--entrando', entrada);
   $('#nav-categorias').innerHTML = estado.categorias
     .map((c, i) => `<a href="#cat-${c.id}" class="${i === 0 ? 'ativa' : ''}">${esc(c.icone)} ${esc(c.nome)}</a>`)
     .join('');
@@ -68,8 +70,8 @@ function renderCardapio() {
     <section class="secao" id="cat-${c.id}">
       <h2><span aria-hidden="true">${esc(c.icone)}</span> ${esc(c.nome)}</h2>
       <div class="produtos">
-        ${c.produtos.map(p => `
-          <button class="produto ${p.esgotado ? 'produto--esgotado' : ''}" data-produto="${p.id}" ${p.esgotado ? 'disabled aria-disabled="true"' : ''}>
+        ${c.produtos.map((p, i) => `
+          <button class="produto ${p.esgotado ? 'produto--esgotado' : ''}" data-produto="${p.id}" style="--i:${i}" ${p.esgotado ? 'disabled aria-disabled="true"' : ''}>
             <div class="produto__info">
               ${p.esgotado ? '<span class="produto__selo produto__selo--esgotado">Esgotado</span>'
                 : p.destaque ? '<span class="produto__selo">★ Mais pedido</span>' : ''}
@@ -80,7 +82,7 @@ function renderCardapio() {
             <div class="produto__img">
               ${imagemProduto(estado.produtos.get(p.id))}
               <span class="produto__no-carrinho" data-badge="${p.id}" hidden></span>
-              <span class="produto__mais" aria-hidden="true">+</span>
+              <span class="produto__mais" title="Adicionar 1 direto" aria-hidden="true">+</span>
             </div>
           </button>`).join('')}
       </div>
@@ -133,6 +135,79 @@ function adicionarAoCarrinho(produtoId, quantidade, observacao) {
   if (existente) existente.quantidade = Math.min(99, existente.quantidade + quantidade);
   else estado.carrinho.push({ produto_id: produtoId, quantidade, observacao });
   salvarCarrinho();
+}
+
+/** A foto do produto "voa" até a barra do carrinho, que dá um pulinho ao receber. */
+function voarParaCarrinho(origem, de = origem?.getBoundingClientRect()) {
+  const barra = $('#barra-carrinho');
+  const pular = () => {
+    barra.classList.remove('barra-carrinho--pulo');
+    void barra.offsetWidth; // reinicia a animação se dois itens chegarem seguidos
+    barra.classList.add('barra-carrinho--pulo');
+  };
+  if (!origem || !de || barra.hidden || semMovimento()) return pular();
+
+  const alvo = $('.barra-carrinho__qtd', barra).getBoundingClientRect();
+  const voo = origem.cloneNode(true);
+  voo.removeAttribute('id');
+  $$('.produto__mais, .produto__no-carrinho', voo).forEach(el => el.remove());
+  voo.classList.add('voo');
+  Object.assign(voo.style, { left: `${de.left}px`, top: `${de.top}px`, width: `${de.width}px`, height: `${de.height}px` });
+  document.body.appendChild(voo);
+
+  const dx = alvo.left + alvo.width / 2 - (de.left + de.width / 2);
+  const dy = alvo.top + alvo.height / 2 - (de.top + de.height / 2);
+  const escala = Math.max(.08, 28 / de.width);
+  voo.animate([
+    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+    { transform: `translate(${dx * .35}px, ${dy * .35 - 70}px) scale(${(1 + escala) / 2})`, opacity: 1, offset: .45 },
+    { transform: `translate(${dx}px, ${dy}px) scale(${escala})`, opacity: .4 },
+  ], { duration: 620, easing: 'cubic-bezier(.45, 0, .55, 1)' }).onfinish = () => { voo.remove(); pular(); };
+}
+
+/** Fecha a folha deslizando para baixo (em vez de sumir de uma vez). */
+async function fecharFolha(dlg) {
+  if (!dlg.open || dlg.dataset.fechando) return;
+  dlg.dataset.fechando = '1';
+  if (!semMovimento()) {
+    const atual = getComputedStyle(dlg).transform;
+    await dlg.animate([
+      { transform: atual === 'none' ? 'translateY(0)' : atual, opacity: 1 },
+      { transform: 'translateY(110%)', opacity: .6 },
+    ], { duration: 220, easing: 'cubic-bezier(.4, 0, 1, 1)' }).finished.catch(() => {});
+  }
+  dlg.close();
+  dlg.style.transform = '';
+  dlg.style.transition = '';
+  delete dlg.dataset.fechando;
+}
+
+/** Arrastar a folha para baixo (pela alça, cabeçalho ou foto) fecha, como num app. */
+function arrastavel(dlg) {
+  let y0 = null, dy = 0, t0 = 0;
+  dlg.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.folha__alca, .folha__cab, .produto-detalhe__img') || e.target.closest('button')) return;
+    y0 = e.clientY; dy = 0; t0 = performance.now();
+    dlg.setPointerCapture(e.pointerId);
+    dlg.style.transition = 'none';
+  });
+  dlg.addEventListener('pointermove', e => {
+    if (y0 === null) return;
+    dy = Math.max(0, e.clientY - y0);
+    dlg.style.transform = `translateY(${dy}px)`;
+  });
+  const soltar = () => {
+    if (y0 === null) return;
+    y0 = null;
+    // O "click" que vem depois de um arraste não deve contar como toque fora da folha
+    if (dy > 3) { dlg.dataset.arrastou = '1'; setTimeout(() => delete dlg.dataset.arrastou, 0); }
+    const velocidade = dy / Math.max(1, performance.now() - t0);
+    if (dy > 110 || (velocidade > .6 && dy > 30)) return fecharFolha(dlg);
+    dlg.style.transition = 'transform .25s cubic-bezier(.2, .9, .3, 1)';
+    dlg.style.transform = '';
+  };
+  dlg.addEventListener('pointerup', soltar);
+  dlg.addEventListener('pointercancel', soltar);
 }
 
 function salvarCarrinho() {
@@ -205,8 +280,9 @@ async function enviarPedido() {
     salvarCarrinho();
     estado.pedidos.unshift(pedido);
     renderMeusPedidos(pedido.id);
-    $('#dlg-carrinho').close();
+    await fecharFolha($('#dlg-carrinho'));
     $('#dlg-pedidos').showModal();
+    navigator.vibrate?.([30, 60, 30]);
   } catch (e) {
     toast(e.message, 'erro');
     // Produto pode ter sido desativado ou esgotado enquanto o cliente montava o pedido
@@ -257,15 +333,25 @@ function renderMeusPedidos(destacarId) {
     ? estado.pedidos.map(p => {
         const idxAtual = PASSOS.indexOf(p.status);
         const st = STATUS[p.status];
+        // Só anima os passos que avançaram desde o último desenho (ou o 1º passo de um pedido recém-enviado)
+        const visto = estado.statusVisto.get(p.id);
+        const idxVisto = visto === undefined ? (p.id === destacarId ? -1 : idxAtual) : PASSOS.indexOf(visto);
+        // Com a folha fechada, guarda a animação para quando o cliente abrir "Meus pedidos"
+        if (visto === undefined || $('#dlg-pedidos').open) estado.statusVisto.set(p.id, p.status);
+        const classePasso = i => {
+          const feito = i < idxAtual || p.status === 'entregue';
+          const c = feito ? 'feito' : i === idxAtual ? 'atual' : '';
+          return c && i > idxVisto ? `${c} novo` : c;
+        };
         return `
-          <article class="meu-pedido ${p.status === 'cancelado' ? 'meu-pedido--cancelado' : ''}">
+          <article class="meu-pedido ${p.status === 'cancelado' ? 'meu-pedido--cancelado' : ''} ${visto && visto !== p.status ? 'meu-pedido--mudou' : ''}" data-meu-pedido="${p.id}">
             <div class="meu-pedido__cab">
               <strong>Pedido #${p.id} <small>· ${hora(p.criado_em)}</small></strong>
               <span class="selo selo--${st.cor}">${st.rotulo}</span>
             </div>
             ${p.status !== 'cancelado' ? `
               <div class="progresso">
-                ${PASSOS.map((s, i) => `<span class="progresso__passo ${i < idxAtual || p.status === 'entregue' ? 'feito' : i === idxAtual ? 'atual' : ''}">${STATUS[s].rotulo}</span>`).join('')}
+                ${PASSOS.map((s, i) => `<span class="progresso__passo ${classePasso(i)}" style="--ordem:${Math.max(0, i - idxVisto - 1)}">${STATUS[s].rotulo}</span>`).join('')}
               </div>` : ''}
             <ul class="meu-pedido__itens">
               ${p.itens.map(i => `<li>${fotoProduto(i.imagem_url, i.icone, 'foto-prod--p')}<span>${i.quantidade}× ${esc(i.nome_produto)}${i.observacao ? ` <em>(${esc(i.observacao)})</em>` : ''}</span></li>`).join('')}
@@ -291,6 +377,9 @@ function conectarTempoReal() {
     if (pedido.status === 'pronto') {
       toast(`🎉 Pedido #${pedido.id} está pronto!`);
       navigator.vibrate?.([200, 100, 200]);
+      const cartao = $(`[data-meu-pedido="${pedido.id}"]`);
+      const r = cartao?.offsetParent ? cartao.getBoundingClientRect() : null;
+      confete(r ? r.left + r.width / 2 : undefined, r ? r.top + 40 : undefined);
     } else if (pedido.status === 'preparando') {
       toast(`👨‍🍳 Pedido #${pedido.id} entrou em preparo`);
     } else if (pedido.status === 'cancelado') {
@@ -305,7 +394,18 @@ function ligarEventos() {
 
   $('#cardapio').addEventListener('click', e => {
     const card = e.target.closest('[data-produto]');
-    if (card) abrirProduto(Number(card.dataset.produto));
+    if (!card || card.disabled) return;
+    const id = Number(card.dataset.produto);
+    // "+" do card: adiciona 1 direto, sem abrir o detalhe
+    if (e.target.closest('.produto__mais')) {
+      const p = estado.produtos.get(id);
+      if (!p || p.esgotado) return;
+      adicionarAoCarrinho(id, 1, '');
+      navigator.vibrate?.(15);
+      toast(`1× ${p.nome} adicionado`);
+      return voarParaCarrinho($('.produto__img', card));
+    }
+    abrirProduto(id);
   });
 
   $('#form-produto').addEventListener('click', e => {
@@ -315,9 +415,16 @@ function ligarEventos() {
     atualizarQtdProduto();
   });
 
-  $('#form-produto').addEventListener('submit', () => {
+  $('#form-produto').addEventListener('submit', async e => {
+    e.preventDefault();
+    const origem = $('#prod-img');
+    const de = origem.getBoundingClientRect();
     adicionarAoCarrinho(estado.produtoAberto.id, estado.qtdAberta, $('#prod-obs').value);
     toast(`${estado.qtdAberta}× ${estado.produtoAberto.nome} adicionado`);
+    navigator.vibrate?.(15);
+    const clone = origem.cloneNode(true); // a folha vai sumir: voa uma cópia da foto
+    await fecharFolha($('#dlg-produto'));
+    voarParaCarrinho(clone, de);
   });
 
   $('#carrinho-lista').addEventListener('click', e => {
@@ -336,7 +443,7 @@ function ligarEventos() {
   });
 
   $('#barra-carrinho').addEventListener('click', () => $('#dlg-carrinho').showModal());
-  $('#btn-meus-pedidos').addEventListener('click', () => { renderMeusPedidos(); $('#dlg-pedidos').showModal(); });
+  $('#btn-meus-pedidos').addEventListener('click', () => { $('#dlg-pedidos').showModal(); renderMeusPedidos(); });
   $('#btn-enviar').addEventListener('click', enviarPedido);
   $('#btn-limpar').addEventListener('click', () => {
     if (!estado.carrinho.length) return;
@@ -344,10 +451,13 @@ function ligarEventos() {
     salvarCarrinho();
   });
 
-  // Fechar folhas: botão ✕ ou toque fora
+  // Fechar folhas: botão ✕, toque fora, Esc ou arrastando para baixo
   $$('dialog.folha').forEach(dlg => {
     dlg.addEventListener('click', e => {
-      if (e.target === dlg || e.target.closest('[data-fechar]')) dlg.close();
+      if (dlg.dataset.arrastou) return;
+      if (e.target === dlg || e.target.closest('[data-fechar]')) fecharFolha(dlg);
     });
+    dlg.addEventListener('cancel', e => { e.preventDefault(); fecharFolha(dlg); });
+    arrastavel(dlg);
   });
 }

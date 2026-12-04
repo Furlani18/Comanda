@@ -1,6 +1,7 @@
 import { api } from '../../api.js';
 import { $, $$, esc, parseData, toast, fotoProduto } from '../../utils.js';
 import { abrirModal } from './modal.js';
+import { destacarDepois } from './efeitos.js';
 
 const TIPO = {
   entrada: { rotulo: 'Entrada',  cor: 'verde' },
@@ -98,7 +99,7 @@ function renderLinhas() {
     const controlado = p.estoque !== null;
     const pct = controlado && p.estoque_minimo ? Math.min(100, (p.estoque / (p.estoque_minimo * 3)) * 100) : 100;
     return `
-      <tr class="${p.ativo ? '' : 'inativo'}">
+      <tr class="${p.ativo ? '' : 'inativo'}" data-linha="${p.id}">
         <td>
           <div class="produto-cel">
             ${fotoProduto(p.imagem_url, p.categoria_icone)}
@@ -163,6 +164,7 @@ function formMovimento(p) {
         body: { tipo: f.tipo.value, quantidade: Number(f.quantidade.value), motivo: f.motivo.value },
       });
       toast(`${p.nome}: estoque agora é ${r.saldo}`);
+      destacarDepois(p.id);
       recarregar();
     },
   });
@@ -205,6 +207,7 @@ function formConfig(p) {
         },
       });
       toast(f.controlar.checked ? 'Controle de estoque salvo' : 'Controle de estoque desligado');
+      destacarDepois(p.id);
       recarregar();
     },
   });

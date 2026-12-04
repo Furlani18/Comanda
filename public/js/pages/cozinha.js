@@ -1,5 +1,5 @@
 import { api, exigirLogin, sair } from '../api.js';
-import { $, $$, esc, hora, minutosDesde, toast, armazenamento, fotoProduto } from '../utils.js';
+import { $, $$, esc, hora, minutosDesde, toast, armazenamento, fotoProduto, semMovimento } from '../utils.js';
 
 const PROXIMO = {
   recebido:   { status: 'preparando', rotulo: 'Começar preparo' },
@@ -41,6 +41,9 @@ async function carregar() {
 
 /* ---------------- Render ---------------- */
 function renderTudo(novoId) {
+  // Guarda onde cada ticket estava, para animar a mudança de coluna depois (técnica FLIP)
+  const antes = new Map($$('.ticket').map(t => [t.dataset.id, { el: t, r: t.getBoundingClientRect() }]));
+
   ['recebido', 'preparando', 'pronto'].forEach(status => {
     const lista = [...pedidos.values()].filter(p => p.status === status);
     $(`[data-qtd="${status}"]`).textContent = lista.length;
@@ -49,6 +52,37 @@ function renderTudo(novoId) {
       : '<p class="coluna__vazia">Nada por aqui</p>';
   });
   tique();
+  animarMudancas(antes);
+}
+
+function animarMudancas(antes) {
+  if (semMovimento() || !antes.size) return;
+  $$('.ticket').forEach(t => {
+    const velho = antes.get(t.dataset.id);
+    if (!velho) return;
+    antes.delete(t.dataset.id);
+    const r = t.getBoundingClientRect();
+    const dx = velho.r.left - r.left, dy = velho.r.top - r.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    const mudouColuna = Math.abs(dx) > 40;
+    if (mudouColuna) { // a rolagem das colunas cortaria o ticket no meio do caminho
+      const quadro = $('.quadro');
+      quadro.classList.add('quadro--animando');
+      clearTimeout(quadro._fim);
+      quadro._fim = setTimeout(() => quadro.classList.remove('quadro--animando'), 560);
+    }
+    t.animate([
+      { transform: `translate(${dx}px, ${dy}px)${mudouColuna ? ' scale(1.03)' : ''}`, zIndex: 5 },
+      { transform: 'translate(0, 0)', zIndex: 5 },
+    ], { duration: mudouColuna ? 520 : 300, easing: 'cubic-bezier(.3, .8, .3, 1)' });
+  });
+  // Os que saíram do quadro (entregues/cancelados) somem suavemente no lugar onde estavam
+  antes.forEach(({ el, r }) => {
+    Object.assign(el.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, margin: 0, zIndex: 5, pointerEvents: 'none' });
+    document.body.appendChild(el);
+    el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-12px) scale(.94)' }],
+      { duration: 380, easing: 'ease-in' }).onfinish = () => el.remove();
+  });
 }
 
 function ticket(p, novo) {
@@ -63,6 +97,7 @@ function ticket(p, novo) {
         </div>
         <span class="ticket__tempo" data-desde="${esc(p.criado_em)}"></span>
       </div>
+      <div class="ticket__relogio" aria-hidden="true"><i></i></div>
       <ul class="ticket__itens">
         ${p.itens.map(i => `
           <li><b>${i.quantidade}×</b>${fotoProduto(i.imagem_url, i.icone)}<span>${esc(i.nome_produto)}</span>${i.observacao ? `<em>⚠ ${esc(i.observacao)}</em>` : ''}</li>`).join('')}
@@ -81,9 +116,14 @@ function tique() {
   $$('[data-desde]').forEach(el => {
     const min = minutosDesde(el.dataset.desde);
     el.textContent = min < 1 ? 'agora' : `${min} min`;
-    const status = el.closest('.ticket').dataset.status;
+    const ticket = el.closest('.ticket');
+    const status = ticket.dataset.status;
     el.classList.toggle('atencao', status !== 'pronto' && min >= MIN_ATENCAO && min < MIN_ATRASO);
     el.classList.toggle('atrasado', status !== 'pronto' && min >= MIN_ATRASO);
+    // O ticket inteiro muda de cor: verde → amarelo → vermelho, com a barra do tempo enchendo até o limite
+    ticket.dataset.urgencia = status === 'pronto' ? 'pronto' : min >= MIN_ATRASO ? 'atrasado' : min >= MIN_ATENCAO ? 'atencao' : 'ok';
+    const barra = $('.ticket__relogio i', ticket);
+    if (barra) barra.style.width = `${Math.min(100, (min / MIN_ATRASO) * 100)}%`;
   });
 }
 

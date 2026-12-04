@@ -23,6 +23,55 @@ document.addEventListener('error', e => {
   if (e.target instanceof HTMLImageElement && e.target.parentElement?.classList.contains('foto-prod')) e.target.remove();
 }, true);
 
+/** true quando o sistema pede "reduzir movimento": animações feitas em JS são puladas. */
+export const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Chuva rápida de confete saindo de um ponto da tela (comemoração de pedido pronto). */
+export function confete(x = innerWidth / 2, y = innerHeight / 3) {
+  if (semMovimento()) return;
+  // Dentro de um <dialog> aberto, o confete precisa estar nele para aparecer por cima
+  const host = document.querySelector('dialog[open]') || document.body;
+  const cores = ['#ea580c', '#f59e0b', '#16a34a', '#2563eb', '#db2777', '#facc15'];
+  for (let i = 0; i < 46; i++) {
+    const p = document.createElement('i');
+    p.className = 'confete';
+    p.style.cssText = `left:${x}px;top:${y}px;background:${cores[i % cores.length]};` +
+      `width:${6 + Math.random() * 6}px;height:${4 + Math.random() * 4}px`;
+    host.appendChild(p);
+    const ang = Math.random() * Math.PI * 2;
+    const forca = 90 + Math.random() * 170;
+    const dx = Math.cos(ang) * forca;
+    const dy = Math.sin(ang) * forca - 120;
+    p.animate([
+      { transform: 'translate(-50%, -50%) rotate(0)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${Math.random() * 540}deg)`, opacity: 1, offset: .55 },
+      { transform: `translate(${dx * 1.15}px, ${dy + 260}px) rotate(${Math.random() * 900}deg)`, opacity: 0 },
+    ], { duration: 1300 + Math.random() * 600, easing: 'cubic-bezier(.15,.7,.4,1)' }).onfinish = () => p.remove();
+  }
+}
+
+/**
+ * Faz o número do elemento "contar" de 0 até o valor (ex.: "R$ 1.234,56" ou "42").
+ * Textos que não são número ficam como estão.
+ */
+export function contarAte(el, duracao = 800) {
+  const final = el.textContent.trim();
+  const m = final.match(/^(R\$\s*)?(-?[\d.]+(?:,\d+)?)$/);
+  if (!m || semMovimento()) return;
+  const moeda = !!m[1];
+  const alvo = parseFloat(m[2].replace(/\./g, '').replace(',', '.'));
+  if (!alvo) return;
+  const formatar = v => (moeda ? dinheiro(Math.round(v * 100)) : Math.round(v).toLocaleString('pt-BR'));
+  const t0 = performance.now();
+  el.textContent = formatar(0); // evita piscar o valor final antes do 1º quadro
+  const passo = t => {
+    const k = Math.min(1, Math.max(0, (t - t0) / duracao)); // o 1º quadro pode vir com horário anterior a t0
+    el.textContent = k < 1 ? formatar(alvo * (1 - Math.pow(1 - k, 3))) : final;
+    if (k < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}
+
 export const $ = (sel, raiz = document) => raiz.querySelector(sel);
 export const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
 

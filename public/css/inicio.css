@@ -148,6 +148,83 @@ body { background: var(--bg); }
   .destaque { transform: none; }
 }
 
+/* ================= Interatividade ================= */
+
+/* Entrada do hero ao abrir a página */
+.hero__texto > * { animation: subir-suave .8s cubic-bezier(.2, .8, .2, 1) both; }
+.hero__texto > :nth-child(2) { animation-delay: .08s; }
+.hero__texto > :nth-child(3) { animation-delay: .16s; }
+.hero__texto > :nth-child(4) { animation-delay: .24s; }
+.hero__texto > :nth-child(5) { animation-delay: .32s; }
+.destaque:not([hidden]) { animation: destaque-entrar .9s cubic-bezier(.2, .8, .2, 1) .2s backwards; }
+@keyframes subir-suave { from { opacity: 0; transform: translateY(18px); } }
+@keyframes destaque-entrar { from { opacity: 0; transform: translateY(30px) rotate(5deg); } }
+
+/* Cartão de destaque endireita e flutua ao passar o mouse */
+.destaque { transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .45s; }
+.destaque:hover { transform: rotate(0) translateY(-6px); box-shadow: 0 40px 90px rgba(0, 0, 0, .55); }
+.destaque__arte img { transition: transform .6s ease; }
+.destaque:hover .destaque__arte img { transform: scale(1.05); }
+
+/* Brasas do hero piscando de leve */
+.hero::after { animation: brasas 3.5s ease-in-out infinite alternate; }
+@keyframes brasas { to { opacity: .35; } }
+
+/* Links do cabeçalho com sublinhado que cresce */
+.cab__nav a { position: relative; }
+.cab__nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: #fb923c; transform: scaleX(0); transform-origin: left; transition: transform .25s; }
+.cab__nav a:hover::after { transform: scaleX(1); }
+
+/* Seções aparecem ao rolar (só com JS; sem JS tudo fica visível) */
+.js .revelar { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--atraso, 0s); }
+.js .revelar.visivel { opacity: 1; transform: none; }
+
+/* Abas com indicador deslizante */
+.abas { position: relative; }
+.aba { position: relative; z-index: 1; }
+.aba[aria-selected="true"] { background: transparent; border-color: transparent; color: #fff; }
+.abas__indicador { position: absolute; left: 0; top: 0; height: calc(100% - 6px); border-radius: 999px; background: var(--ink); pointer-events: none; }
+.abas--pronto .abas__indicador { transition: transform .35s cubic-bezier(.3, .8, .3, 1), width .35s cubic-bezier(.3, .8, .3, 1); }
+
+/* Itens do cardápio entram em cascata ao trocar de aba */
+.item { animation: item-entrar .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+@keyframes item-entrar { from { opacity: 0; transform: translateY(10px); } }
+.item .foto-prod img { transition: transform .4s ease; }
+.item__foto { flex: none; padding: 0; border: 0; background: none; border-radius: 14px; cursor: zoom-in; }
+.item__foto:hover .foto-prod img, .item__foto:focus-visible .foto-prod img { transform: scale(1.12); }
+.item__foto:hover .foto-prod { box-shadow: 0 8px 20px rgba(29, 26, 22, .18); }
+.item__foto .foto-prod { transition: box-shadow .3s; }
+
+/* Passos com leve elevação */
+.passos li { transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s, border-color .3s; }
+.passos li:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: #f1c9ad; }
+
+/* Aberto agora / fechado agora */
+.status-casa { display: inline-flex; align-items: center; gap: .45rem; }
+.status-casa__ponto { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #4ade80; }
+.status-casa__ponto::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: pulso-casa 1.8s ease-out infinite; }
+.status-casa--fechado .status-casa__ponto { background: #fecaca; }
+.status-casa--fechado .status-casa__ponto::after { animation: none; }
+@keyframes pulso-casa { to { transform: scale(2.8); opacity: 0; } }
+
+/* Foto ampliada */
+.lightbox { padding: 0; border: 0; border-radius: 22px; overflow: hidden; width: min(720px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); box-shadow: 0 40px 100px rgba(0, 0, 0, .5); }
+.lightbox[open] { animation: lightbox-entrar .35s cubic-bezier(.2, .9, .3, 1.1); }
+.lightbox::backdrop { background: rgba(15, 13, 11, .75); backdrop-filter: blur(4px); }
+@keyframes lightbox-entrar { from { opacity: 0; transform: scale(.92); } }
+.lightbox figure { margin: 0; }
+.lightbox img { width: 100%; max-height: 70vh; object-fit: cover; }
+.lightbox figcaption { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 22px 22px; }
+.lightbox h3 { font-family: var(--font-display); font-size: 1.4rem; }
+.lightbox p { color: var(--muted); margin-top: 4px; }
+.lightbox strong { font-family: var(--font-display); font-size: 1.35rem; color: var(--brand); white-space: nowrap; }
+.lightbox__fechar { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border: 0; border-radius: 50%; cursor: pointer; background: rgba(255, 255, 255, .92); box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .revelar { opacity: 1; transform: none; }
+  .destaque:hover { transform: none; }
+}
+
 .selo-casa--esgotado { background: var(--danger-soft); color: var(--danger); }
 .item--esgotado h3, .item--esgotado strong { color: var(--muted); }
 .item--esgotado strong { text-decoration: line-through; }

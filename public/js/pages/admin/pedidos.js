@@ -1,6 +1,7 @@
 import { api } from '../../api.js';
 import { $, $$, esc, dinheiro, hora, parseData, toast, STATUS, fotoProduto } from '../../utils.js';
 import { abrirModal, fecharModal } from './modal.js';
+import { destacarDepois } from './efeitos.js';
 
 const ACAO = {
   preparando: 'Começar preparo',
@@ -121,7 +122,7 @@ async function carregar() {
 
   const umDia = dados.de === dados.ate;
   $('#tbody-pedidos').innerHTML = dados.pedidos.length ? dados.pedidos.map(p => `
-    <tr data-pedido="${p.id}" tabindex="0" class="${p.status === 'cancelado' ? 'inativo' : ''}">
+    <tr data-pedido="${p.id}" data-linha="${p.id}" tabindex="0" class="${p.status === 'cancelado' ? 'inativo' : ''}">
       <td><strong>${p.id}</strong></td>
       <td>${umDia ? hora(p.criado_em) : dataHora(p.criado_em)}</td>
       <td>Mesa ${p.mesa_numero}</td>
@@ -216,6 +217,7 @@ async function mudarStatus(id, status, botao, motivo = '') {
     await api(`/api/equipe/pedidos/${id}/status`, { method: 'PATCH', body: { status, motivo } });
     toast(status === 'cancelado' ? `Pedido #${id} cancelado; itens devolvidos ao estoque` : `Pedido #${id}: ${STATUS[status].rotulo}`);
     fecharModal();
+    destacarDepois(id);
     await carregar();
     abrirPedido(id);
   } catch (e) {

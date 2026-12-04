@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f1e9">
+  <meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>Cardápio — Brasa Burger</title>
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/mesa.css">
@@ -25,7 +27,15 @@
   <nav class="categorias" id="nav-categorias" aria-label="Categorias do cardápio"></nav>
 
   <main class="cardapio" id="cardapio">
-    <div class="carregando" aria-label="Carregando cardápio"></div>
+    <div class="esqueleto" role="status" aria-label="Carregando cardápio">
+      <div class="esqueleto-bloco esqueleto__titulo"></div>
+      <div class="produtos">
+        <div class="esqueleto-bloco esqueleto__card"></div>
+        <div class="esqueleto-bloco esqueleto__card"></div>
+        <div class="esqueleto-bloco esqueleto__card"></div>
+        <div class="esqueleto-bloco esqueleto__card"></div>
+      </div>
+    </div>
   </main>
 
   <div class="erro-mesa" id="erro-mesa" hidden>
@@ -110,7 +120,7 @@
   <script src="/socket.io/socket.io.js"></script>
   <script type="module" src="/js/pages/mesa.js"></script>
   <script type="module">
-    fetch('/api/demo/mesa').then(r => { if (r.ok) document.getElementById('link-inicio').hidden = false; });
+    fetch('/api/demo/mesa').then(r => { if (r.ok) document.getElementById('link-inicio').hidden = false; }).catch(() => {});
   </script>
 </body>
 </html>
