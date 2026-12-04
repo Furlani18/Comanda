@@ -51,9 +51,10 @@ router.get('/mesa/:token/pedidos', (req, res) => {
   res.json(pedidos.listarPedidos({ mesaId: mesa.id, desde: hoje }).reverse());
 });
 
-// Atalho da página inicial para abrir a mesa 1 sem escanear QR (desligado em produção)
+// Atalho da página inicial para abrir a mesa 1 sem escanear QR (em produção, só com DEMO=true)
 router.get('/demo/mesa', (req, res) => {
-  if (process.env.NODE_ENV === 'production') return res.status(404).json({ erro: 'Indisponível.' });
+  const demoLigado = process.env.NODE_ENV !== 'production' || process.env.DEMO === 'true';
+  if (!demoLigado) return res.status(404).json({ erro: 'Indisponível.' });
   const mesa = db.prepare('SELECT token FROM mesas WHERE ativa = 1 ORDER BY numero LIMIT 1').get();
   if (!mesa) return res.status(404).json({ erro: 'Nenhuma mesa ativa.' });
   res.json({ url: `/mesa.html?t=${mesa.token}` });

@@ -36,7 +36,7 @@
         <span>Abre o cardápio como se tivesse escaneado o QR da Mesa 1.</span>
         <em>Abrir cardápio →</em>
       </a>
-      <a class="acesso" href="/cozinha.html" target="_blank" rel="noopener">
+      <a class="acesso" href="/cozinha.html">
         <span class="acesso__icone" aria-hidden="true">👨‍🍳</span>
         <strong>Cozinha</strong>
         <span>Painel em tempo real com os pedidos chegando.</span>
@@ -51,7 +51,7 @@
     </div>
 
     <ol class="fluxo">
-      <li>Abra a cozinha em uma aba e o cardápio em outra (ou no celular).</li>
+      <li>Entre na cozinha e, em outra aba (ou no celular), abra o cardápio.</li>
       <li>Faça um pedido pelo cardápio.</li>
       <li>Veja ele aparecer na cozinha, com alerta sonoro.</li>
       <li>Avance o status e acompanhe a mudança no celular do cliente.</li>
@@ -60,7 +60,7 @@
   <script type="module">
     fetch('/api/demo/mesa').then(r => r.ok ? r.json() : null).then(d => {
       const link = document.getElementById('link-mesa');
-      if (d) { link.href = d.url; link.target = '_blank'; link.rel = 'noopener'; }
+      if (d) link.href = d.url;
       else link.remove();
     });
   </script>

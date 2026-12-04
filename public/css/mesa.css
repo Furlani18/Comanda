@@ -183,3 +183,7 @@ dialog.folha::backdrop { background: rgba(29, 26, 22, .5); }
 .erro-mesa__icone { font-size: 3rem; margin-bottom: .5rem; }
 .erro-mesa h2 { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: .4rem; }
 .erro-mesa p { color: var(--muted); }
+
+/* Atalho de volta à página inicial (só no modo demonstração) */
+.voltar-demo { position: fixed; left: 12px; bottom: 12px; z-index: 5; box-shadow: var(--shadow); }
+.voltar-demo[hidden] { display: none; }

@@ -19,6 +19,8 @@
 .login__form { width: min(380px, 100%); display: grid; gap: 1.1rem; }
 .login__form h1 { font-family: var(--font-display); font-size: 2rem; }
 .login__sub { color: var(--muted); }
+.login__voltar { justify-self: start; color: var(--muted); font-size: .9rem; text-decoration: none; }
+.login__voltar:hover { color: var(--brand); }
 .login__erro { padding: .7rem .9rem; border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-weight: 500; font-size: .9rem; }
 .login__demo { font-size: .88rem; color: var(--muted); }
 .login__demo summary { cursor: pointer; margin-bottom: .6rem; }

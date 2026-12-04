@@ -77,7 +77,5 @@ io.on('connection', socket => {
 });
 
 server.listen(PORT, () => {
-  console.log(`\n🍔 Comanda rodando em http://localhost:${PORT}`);
-  console.log(`   Cozinha: http://localhost:${PORT}/cozinha.html`);
-  console.log(`   Admin:   http://localhost:${PORT}/admin.html\n`);
+  console.log(`\n🍔 Comanda rodando em http://localhost:${PORT}\n`);
 });

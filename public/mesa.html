@@ -105,7 +105,12 @@
     </div>
   </dialog>
 
+  <a class="btn btn--pequeno voltar-demo" href="/" id="link-inicio" hidden>← Início</a>
+
   <script src="/socket.io/socket.io.js"></script>
   <script type="module" src="/js/pages/mesa.js"></script>
+  <script type="module">
+    fetch('/api/demo/mesa').then(r => { if (r.ok) document.getElementById('link-inicio').hidden = false; });
+  </script>
 </body>
 </html>
