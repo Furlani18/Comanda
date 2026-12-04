@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comanda — Cardápio digital com pedidos em tempo real</title>
+  <meta name="description" content="Cardápio digital por QR Code com pedidos enviados em tempo real para a cozinha.">
+  <link rel="stylesheet" href="/css/base.css">
+  <style>
+    .inicio { max-width: 980px; margin: 0 auto; padding: 72px 22px 60px; }
+    .inicio__tag { display: inline-block; padding: .3rem .8rem; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-weight: 600; font-size: .85rem; }
+    .inicio h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -.02em; margin: 18px 0 14px; max-width: 760px; }
+    .inicio > p { font-size: 1.15rem; color: var(--ink-2); max-width: 620px; }
+    .acessos { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-top: 44px; }
+    .acesso { display: grid; gap: .5rem; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s, border-color .15s; }
+    .acesso:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #d9cdbc; }
+    .acesso__icone { font-size: 1.8rem; }
+    .acesso strong { font-size: 1.1rem; }
+    .acesso span { color: var(--muted); font-size: .93rem; }
+    .acesso em { font-style: normal; color: var(--brand); font-weight: 600; margin-top: .3rem; }
+    .fluxo { margin-top: 56px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); counter-reset: passo; }
+    .fluxo li { list-style: none; padding: 16px; border-left: 3px solid var(--brand); background: var(--surface-2); border-radius: 0 12px 12px 0; font-size: .93rem; color: var(--ink-2); }
+    .fluxo li::before { counter-increment: passo; content: counter(passo) '. '; font-weight: 700; color: var(--brand); }
+  </style>
+</head>
+<body>
+  <main class="inicio">
+    <span class="inicio__tag">Projeto de portfólio · Node.js + Socket.io</span>
+    <h1>Cardápio digital com pedidos direto na cozinha.</h1>
+    <p>O cliente escaneia o QR Code da mesa, monta o pedido no celular e a cozinha recebe na hora, sem garçom anotando e sem papel.</p>
+
+    <div class="acessos">
+      <a class="acesso" href="#" id="link-mesa">
+        <span class="acesso__icone" aria-hidden="true">📱</span>
+        <strong>Sou cliente</strong>
+        <span>Abre o cardápio como se tivesse escaneado o QR da Mesa 1.</span>
+        <em>Abrir cardápio →</em>
+      </a>
+      <a class="acesso" href="/cozinha.html" target="_blank" rel="noopener">
+        <span class="acesso__icone" aria-hidden="true">👨‍🍳</span>
+        <strong>Cozinha</strong>
+        <span>Painel em tempo real com os pedidos chegando.</span>
+        <em>cozinha@comanda.local · cozinha123</em>
+      </a>
+      <a class="acesso" href="/admin.html">
+        <span class="acesso__icone" aria-hidden="true">📊</span>
+        <strong>Administração</strong>
+        <span>Faturamento, produtos, mesas e QR Codes.</span>
+        <em>admin@comanda.local · admin123</em>
+      </a>
+    </div>
+
+    <ol class="fluxo">
+      <li>Abra a cozinha em uma aba e o cardápio em outra (ou no celular).</li>
+      <li>Faça um pedido pelo cardápio.</li>
+      <li>Veja ele aparecer na cozinha, com alerta sonoro.</li>
+      <li>Avance o status e acompanhe a mudança no celular do cliente.</li>
+    </ol>
+  </main>
+  <script type="module">
+    fetch('/api/demo/mesa').then(r => r.ok ? r.json() : null).then(d => {
+      const link = document.getElementById('link-mesa');
+      if (d) { link.href = d.url; link.target = '_blank'; link.rel = 'noopener'; }
+      else link.remove();
+    });
+  </script>
+</body>
+</html>

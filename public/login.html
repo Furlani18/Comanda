@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — Brasa Burger</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+  <main class="login">
+    <section class="login__arte" aria-hidden="true">
+      <div class="login__arte-conteudo">
+        <span class="login__logo">🔥</span>
+        <h2>Pedidos da mesa direto na cozinha.</h2>
+        <p>Painel em tempo real, cardápio editável e QR Code por mesa.</p>
+      </div>
+    </section>
+
+    <section class="login__form-area">
+      <form class="login__form" id="form-login" novalidate>
+        <div>
+          <h1>Entrar</h1>
+          <p class="login__sub">Acesso da equipe Brasa Burger</p>
+        </div>
+        <label class="campo">
+          <span>E-mail</span>
+          <input class="input" type="email" id="email" autocomplete="username" required>
+        </label>
+        <label class="campo">
+          <span>Senha</span>
+          <input class="input" type="password" id="senha" autocomplete="current-password" required>
+        </label>
+        <p class="login__erro" id="erro" role="alert" hidden></p>
+        <button class="btn btn--primario btn--grande btn--bloco" id="btn-entrar">Entrar</button>
+
+        <details class="login__demo">
+          <summary>Contas de demonstração</summary>
+          <button type="button" class="btn btn--pequeno" data-demo="admin@comanda.local|admin123">Admin</button>
+          <button type="button" class="btn btn--pequeno" data-demo="cozinha@comanda.local|cozinha123">Cozinha</button>
+        </details>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="/js/pages/login.js"></script>
+</body>
+</html>

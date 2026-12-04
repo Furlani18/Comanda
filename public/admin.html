@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — Brasa Burger</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="lateral">
+      <div class="lateral__marca"><span aria-hidden="true">🔥</span> Brasa Burger</div>
+      <nav class="lateral__nav" aria-label="Seções">
+        <a href="#painel" data-secao="painel"><span aria-hidden="true">📊</span> Visão geral</a>
+        <a href="#produtos" data-secao="produtos"><span aria-hidden="true">🍔</span> Produtos</a>
+        <a href="#categorias" data-secao="categorias"><span aria-hidden="true">🗂️</span> Categorias</a>
+        <a href="#mesas" data-secao="mesas"><span aria-hidden="true">🔳</span> Mesas e QR Codes</a>
+        <a href="#equipe" data-secao="equipe"><span aria-hidden="true">👥</span> Equipe</a>
+        <a href="/cozinha.html" target="_blank" rel="noopener"><span aria-hidden="true">👨‍🍳</span> Abrir cozinha ↗</a>
+      </nav>
+      <div class="lateral__usuario">
+        <div>
+          <strong id="usuario-nome">—</strong>
+          <small>Administrador</small>
+        </div>
+        <button class="btn btn--pequeno btn--fantasma" id="btn-sair">Sair</button>
+      </div>
+    </aside>
+
+    <main class="conteudo" id="conteudo">
+      <div class="carregando"></div>
+    </main>
+  </div>
+
+  <dialog class="modal" id="modal">
+    <form method="dialog" id="modal-form">
+      <div class="modal__cab">
+        <h2 id="modal-titulo"></h2>
+        <button type="button" class="btn btn--fantasma btn--icone" id="modal-fechar" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal__corpo" id="modal-corpo"></div>
+      <div class="modal__rodape">
+        <button type="button" class="btn" id="modal-cancelar">Cancelar</button>
+        <button type="submit" class="btn btn--primario" id="modal-salvar">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/pages/admin/main.js"></script>
+</body>
+</html>

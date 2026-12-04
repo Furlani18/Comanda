@@ -1,0 +1,25 @@
+.login { display: grid; min-height: 100dvh; }
+@media (min-width: 900px) { .login { grid-template-columns: 1.1fr 1fr; } }
+
+.login__arte {
+  display: none; position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(251, 146, 60, .45), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(194, 65, 12, .55), transparent 50%),
+    var(--ink);
+  color: #fff;
+}
+@media (min-width: 900px) { .login__arte { display: flex; align-items: flex-end; padding: 56px; } }
+.login__arte-conteudo { max-width: 440px; }
+.login__logo { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: rgba(255, 255, 255, .12); font-size: 1.7rem; margin-bottom: 28px; }
+.login__arte h2 { font-family: var(--font-display); font-size: 2.4rem; letter-spacing: -.02em; margin-bottom: 12px; }
+.login__arte p { color: rgba(255, 255, 255, .7); font-size: 1.05rem; }
+
+.login__form-area { display: grid; place-items: center; padding: 32px 20px; }
+.login__form { width: min(380px, 100%); display: grid; gap: 1.1rem; }
+.login__form h1 { font-family: var(--font-display); font-size: 2rem; }
+.login__sub { color: var(--muted); }
+.login__erro { padding: .7rem .9rem; border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-weight: 500; font-size: .9rem; }
+.login__demo { font-size: .88rem; color: var(--muted); }
+.login__demo summary { cursor: pointer; margin-bottom: .6rem; }
+.login__demo .btn { margin-right: .4rem; }

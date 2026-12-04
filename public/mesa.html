@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e9">
+  <title>Cardápio — Brasa Burger</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/mesa.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo__marca">
+      <span class="topo__logo" aria-hidden="true">🔥</span>
+      <div>
+        <h1>Brasa Burger</h1>
+        <p class="topo__mesa" id="mesa-rotulo">Carregando…</p>
+      </div>
+    </div>
+    <button class="btn btn--pequeno" id="btn-meus-pedidos" hidden>
+      Meus pedidos <span class="contador" id="contador-pedidos">0</span>
+    </button>
+  </header>
+
+  <nav class="categorias" id="nav-categorias" aria-label="Categorias do cardápio"></nav>
+
+  <main class="cardapio" id="cardapio">
+    <div class="carregando" aria-label="Carregando cardápio"></div>
+  </main>
+
+  <div class="erro-mesa" id="erro-mesa" hidden>
+    <div class="erro-mesa__icone" aria-hidden="true">📷</div>
+    <h2>Mesa não identificada</h2>
+    <p id="erro-mesa-msg">Escaneie o QR Code que está na sua mesa para fazer o pedido.</p>
+  </div>
+
+  <!-- Barra flutuante do carrinho -->
+  <button class="barra-carrinho" id="barra-carrinho" hidden>
+    <span class="barra-carrinho__qtd" id="barra-qtd">0</span>
+    <span>Ver pedido</span>
+    <strong id="barra-total">R$ 0,00</strong>
+  </button>
+
+  <!-- Detalhe do produto -->
+  <dialog class="folha" id="dlg-produto">
+    <form method="dialog" class="folha__conteudo" id="form-produto">
+      <div class="folha__alca" aria-hidden="true"></div>
+      <div class="produto-detalhe__img" id="prod-img"></div>
+      <div class="folha__corpo">
+        <h2 id="prod-nome"></h2>
+        <p class="produto-detalhe__desc" id="prod-desc"></p>
+        <label class="campo">
+          <span>Alguma observação?</span>
+          <textarea class="textarea" id="prod-obs" maxlength="140" placeholder="Ex.: sem cebola, ponto da carne bem passado…"></textarea>
+        </label>
+      </div>
+      <div class="folha__rodape">
+        <div class="qtd" aria-label="Quantidade">
+          <button type="button" class="qtd__btn" data-qtd="-1" aria-label="Diminuir">−</button>
+          <output id="prod-qtd">1</output>
+          <button type="button" class="qtd__btn" data-qtd="1" aria-label="Aumentar">+</button>
+        </div>
+        <button class="btn btn--primario btn--grande" id="btn-adicionar" value="adicionar">
+          Adicionar <span id="prod-subtotal"></span>
+        </button>
+      </div>
+      <button type="button" class="folha__fechar" data-fechar aria-label="Fechar">✕</button>
+    </form>
+  </dialog>
+
+  <!-- Carrinho -->
+  <dialog class="folha" id="dlg-carrinho">
+    <div class="folha__conteudo">
+      <div class="folha__alca" aria-hidden="true"></div>
+      <div class="folha__cab">
+        <h2>Seu pedido</h2>
+        <button type="button" class="btn btn--fantasma btn--pequeno" id="btn-limpar">Limpar</button>
+      </div>
+      <div class="folha__corpo">
+        <ul class="carrinho-lista" id="carrinho-lista"></ul>
+        <label class="campo">
+          <span>Seu nome (opcional)</span>
+          <input class="input" id="cliente-nome" maxlength="40" placeholder="Para o garçom te chamar">
+        </label>
+        <label class="campo">
+          <span>Observação geral</span>
+          <textarea class="textarea" id="pedido-obs" maxlength="280" placeholder="Ex.: trazer as bebidas primeiro"></textarea>
+        </label>
+      </div>
+      <div class="folha__rodape folha__rodape--coluna">
+        <div class="total-linha"><span>Total</span><strong id="carrinho-total">R$ 0,00</strong></div>
+        <button class="btn btn--primario btn--grande btn--bloco" id="btn-enviar">Enviar pedido para a cozinha</button>
+      </div>
+      <button type="button" class="folha__fechar" data-fechar aria-label="Fechar">✕</button>
+    </div>
+  </dialog>
+
+  <!-- Acompanhamento -->
+  <dialog class="folha" id="dlg-pedidos">
+    <div class="folha__conteudo">
+      <div class="folha__alca" aria-hidden="true"></div>
+      <div class="folha__cab"><h2>Meus pedidos</h2></div>
+      <div class="folha__corpo" id="lista-meus-pedidos"></div>
+      <button type="button" class="folha__fechar" data-fechar aria-label="Fechar">✕</button>
+    </div>
+  </dialog>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/pages/mesa.js"></script>
+</body>
+</html>

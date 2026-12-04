@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cozinha — Brasa Burger</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/cozinha.css">
+</head>
+<body>
+  <header class="kds-topo">
+    <div class="kds-topo__marca">
+      <span aria-hidden="true">🔥</span>
+      <strong>Cozinha</strong>
+      <span class="conexao" id="conexao" title="Conexão em tempo real"><i></i><span>Conectando…</span></span>
+    </div>
+    <div class="kds-topo__acoes">
+      <span class="relogio" id="relogio">--:--</span>
+      <button class="btn btn--pequeno kds-btn" id="btn-som" aria-pressed="false">🔇 Ativar som</button>
+      <a class="btn btn--pequeno kds-btn" href="/admin.html" id="link-admin" hidden>Admin</a>
+      <button class="btn btn--pequeno kds-btn" id="btn-sair">Sair</button>
+    </div>
+  </header>
+
+  <main class="quadro">
+    <section class="coluna" data-status="recebido">
+      <h2 class="coluna__titulo"><span class="ponto ponto--azul"></span>Novos <span class="coluna__qtd" data-qtd="recebido">0</span></h2>
+      <div class="coluna__lista" data-lista="recebido"></div>
+    </section>
+    <section class="coluna" data-status="preparando">
+      <h2 class="coluna__titulo"><span class="ponto ponto--laranja"></span>Em preparo <span class="coluna__qtd" data-qtd="preparando">0</span></h2>
+      <div class="coluna__lista" data-lista="preparando"></div>
+    </section>
+    <section class="coluna" data-status="pronto">
+      <h2 class="coluna__titulo"><span class="ponto ponto--verde"></span>Prontos <span class="coluna__qtd" data-qtd="pronto">0</span></h2>
+      <div class="coluna__lista" data-lista="pronto"></div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/pages/cozinha.js"></script>
+</body>
+</html>

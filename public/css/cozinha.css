@@ -1,0 +1,62 @@
+body { background: #14120f; color: #f3eee7; min-height: 100dvh; display: flex; flex-direction: column; }
+
+.kds-topo {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: 12px 20px; border-bottom: 1px solid #2a2622; background: #1a1714;
+}
+.kds-topo__marca { display: flex; align-items: center; gap: .6rem; font-size: 1.1rem; }
+.kds-topo__acoes { display: flex; align-items: center; gap: .5rem; }
+.kds-btn { background: #26221e; border-color: #36312b; color: #f3eee7; }
+.kds-btn:hover { background: #312c26; }
+.kds-btn[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
+.relogio { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.15rem; margin-right: .4rem; }
+
+.conexao { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; color: #a59c91; margin-left: .5rem; }
+.conexao i { width: 8px; height: 8px; border-radius: 50%; background: #a59c91; }
+.conexao.on i { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .2); }
+.conexao.off i { background: #ef4444; }
+
+.quadro { flex: 1; display: grid; gap: 14px; padding: 14px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .quadro { grid-template-columns: repeat(3, 1fr); } }
+
+.coluna { display: flex; flex-direction: column; min-height: 0; background: #1b1815; border: 1px solid #2a2622; border-radius: 16px; }
+.coluna__titulo { display: flex; align-items: center; gap: .55rem; padding: 14px 16px; font-size: 1rem; border-bottom: 1px solid #2a2622; }
+.coluna__qtd { margin-left: auto; min-width: 28px; padding: 2px 8px; border-radius: 999px; background: #2a2622; text-align: center; font-size: .85rem; }
+.coluna__lista { padding: 12px; display: grid; gap: 12px; align-content: start; overflow-y: auto; }
+@media (min-width: 900px) { .coluna__lista { max-height: calc(100dvh - 140px); } }
+.coluna__vazia { padding: 2rem 1rem; text-align: center; color: #6f675e; font-size: .9rem; }
+
+.ponto { width: 10px; height: 10px; border-radius: 50%; }
+.ponto--azul { background: #60a5fa; }
+.ponto--laranja { background: #fb923c; }
+.ponto--verde { background: #4ade80; }
+
+.ticket {
+  background: #f7f3ec; color: var(--ink); border-radius: 12px; overflow: hidden;
+  border-top: 6px solid #60a5fa; box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+.ticket[data-status="preparando"] { border-top-color: #fb923c; }
+.ticket[data-status="pronto"] { border-top-color: #4ade80; }
+.ticket--novo { animation: chegou 1.4s ease-out; }
+@keyframes chegou {
+  0% { transform: scale(.92); box-shadow: 0 0 0 0 rgba(96, 165, 250, .9); }
+  40% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(96, 165, 250, 0); }
+}
+
+.ticket__cab { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; padding: 12px 14px 8px; }
+.ticket__mesa { font-family: var(--font-display); font-size: 1.6rem; line-height: 1; }
+.ticket__meta { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+.ticket__tempo { font-weight: 700; font-variant-numeric: tabular-nums; padding: 3px 9px; border-radius: 8px; background: #ebe5db; font-size: .9rem; white-space: nowrap; }
+.ticket__tempo.atencao { background: var(--warn-soft); color: var(--warn); }
+.ticket__tempo.atrasado { background: var(--danger); color: #fff; animation: piscar 1s steps(2) infinite; }
+@keyframes piscar { 50% { opacity: .6; } }
+
+.ticket__itens { list-style: none; margin: 0; padding: 4px 14px 10px; display: grid; gap: 6px; }
+.ticket__itens li { display: grid; grid-template-columns: 34px 1fr; font-size: 1.02rem; }
+.ticket__itens b { font-size: 1.05rem; }
+.ticket__itens em { grid-column: 2; font-size: .85rem; color: var(--danger); font-style: normal; font-weight: 600; }
+.ticket__obs { margin: 0 14px 10px; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft); color: #78350f; font-size: .88rem; font-weight: 500; }
+
+.ticket__acoes { display: flex; gap: 8px; padding: 10px 14px 14px; }
+.ticket__acoes .btn--primario { flex: 1; }
+.ticket[data-status="pronto"] .btn--primario { background: var(--ok); border-color: var(--ok); }

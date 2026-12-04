@@ -1,0 +1,23 @@
+{
+  "name": "comanda-cardapio-digital",
+  "version": "1.0.0",
+  "description": "Cardápio digital por QR Code com pedidos em tempo real para a cozinha",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "author": "Gabriel Furlani",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}
